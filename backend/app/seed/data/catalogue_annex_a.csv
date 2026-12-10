@@ -1,0 +1,34 @@
+id_irap,label,unit,service_life_years,price_ttc_dt
+1,Améliorer le marquage au sol,Voie.km,5,3570
+8,Améliorer la signalisation des virages,chaussée.km,5,40000
+11,Voie de tourne-à-gauche avec refuge (3 branches sans feux),intersection,10,30000
+12,Voie de tourne-à-gauche avec refuge (4 branches sans feux),intersection,10,60000
+13,Marquage et signalisation des intersections,intersection,5,50000
+20,Giratoire,intersection,20,35000
+21,Zébrage horizontal large,km,10,3000
+22,Balise flexible sur l'axe de la route,km,10,2000
+24,Barrière de sécurité unique sur terre-plein central,km,10,53550
+34,Modernisation de la qualité des passages piétons,unité,10,350
+35,Îlot refuge pour piétons,unité,10,200
+36,Traversée piétonne sans feux rouges,unité,10,100
+37,Traversée piétonne avec feux rouges,unité,20,10000
+41,Supprimer les obstacles latéraux côté droit,km,20,10000
+42,Supprimer les obstacles latéraux côté gauche,km,20,10000
+45,Dispositif de retenue côté droit,km,20,110000
+46,Dispositif de retenue côté gauche,km,20,110000
+47,Revêtement des accotements côté droit (moins de 1 m),km,20,60000
+48,Revêtement des accotements côté droit (plus de 1 m),km,20,90000
+54,Trottoirs côté droit (adjacents à la route),km,20,90000
+55,Trottoirs côté droit (à 3 m de la route),km,20,110000
+56,Révision et gestion de la vitesse,chaussée.km,5,
+57,Dispositif de ralentissement,chaussée.km,10,5000
+71,Amélioration de l'adhérence de la couche de roulement,km,10,20000
+74,Éclairage public de la section courante,Voie.km,20,240000
+75,Éclairage public des intersections,intersection,20,50000
+76,Éclairage des passages piétons,unité,20,20000
+77,Bande rugueuse d'alerte en bord de chaussée,chaussée.km,10,300
+171,Revêtement des accotements côté gauche (moins de 1 m),km,20,5950
+172,Revêtement des accotements côté gauche (plus de 1 m),km,20,8925
+190,Double ligne centrale,km,20,3570
+191,Signalisation et marquage d'une zone d'école,Voie.km,5,500
+194,Passage piéton sans feux sur ralentisseur trapézoïdal,unité,10,2500
