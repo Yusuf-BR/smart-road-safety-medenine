@@ -26,6 +26,7 @@ from app.models import (
     Segment,
     SegmentAttribut,
     SourceDonnee,
+    Utilisateur,
 )
 from app.models.enums import PERIODES, USAGERS
 from app.seed import constants as C
@@ -35,6 +36,7 @@ from app.seed.reference_plan import reference_plan_rows
 from app.seed.segments_seed import build_all_segments
 from app.seed.stars import build_runs, counts_from_percentages
 from app.seed.upsert import upsert
+from app.seed.users_seed import seed_users
 
 STAR_SEED = 42
 ACCIDENT_SEED = 777
@@ -217,6 +219,7 @@ def run_seed(session: Session) -> dict[str, int]:
     Base.metadata.create_all(session.get_bind())
 
     sources = seed_sources(session)
+    seed_users(session)
     seed_parametres(session)
     route_ids = seed_routes(session, sources[C.SOURCE_GEOMETRY])
     seed_catalogue(session, sources[C.SOURCE_CATALOGUE])
@@ -238,6 +241,7 @@ def run_seed(session: Session) -> dict[str, int]:
         "plan_reference_irap": count_rows(session, PlanReferenceIrap),
         "parametre": count_rows(session, Parametre),
         "source_donnee": count_rows(session, SourceDonnee),
+        "utilisateur": count_rows(session, Utilisateur),
     }
 
 

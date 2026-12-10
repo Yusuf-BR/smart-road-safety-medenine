@@ -68,6 +68,32 @@ docs/conformity.md                 CR-01..CR-14 proof table
 docs/spec/                         data model and roles reference
 ```
 
+## Authentication and DEMO accounts
+
+The API uses JWT Bearer tokens (HS256) and bcrypt password hashes. `JWT_SECRET`
+and the three DEMO passwords have no default in the code: they are read from
+`.env` (see `.env.example`). Generate a real secret with:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+The seed creates three **DEMO** accounts. Their passwords are the
+`DEMO_*_PASSWORD` values of your `.env`:
+
+| Email | Role |
+|---|---|
+| `admin@demo.tn` | admin |
+| `responsable@demo.tn` | responsable |
+| `citoyen@demo.tn` | citoyen |
+
+Login: `POST /auth/login` with `{"email": ..., "password": ...}`. Swagger
+(`/docs`) has an Authorize button for the returned token. Roles: `admin`
+manages users, `responsable` will validate reports and recommendations,
+`citoyen` will create reports. `POST /auth/register` always creates a `citoyen`.
+
+Allowed browser origins come from `CORS_ORIGINS` (never a wildcard).
+
 ## Data and conformity notes
 
 - All generated data is labelled **DEMO** in `source_donnee` (CR-09). Transcribed

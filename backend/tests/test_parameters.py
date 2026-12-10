@@ -48,8 +48,10 @@ def test_change_creates_a_new_version_and_a_history_row(seeded):
     )
     assert versions == 2
 
-    history = seeded.scalars(select(Historique)).all()
+    # The journal also holds account rows from the seed; keep the parameter rows.
+    history = seeded.scalars(
+        select(Historique).where(Historique.entite == "parametre")
+    ).all()
     assert len(history) == 1
-    assert history[0].entite == "parametre"
     assert history[0].ancienne_valeur == "12"
     assert history[0].nouvelle_valeur == "10"
