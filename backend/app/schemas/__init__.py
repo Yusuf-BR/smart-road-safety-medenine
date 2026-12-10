@@ -2,6 +2,16 @@
 
 from pydantic import BaseModel
 
+from app.schemas.auth import (
+    LoginIn,
+    RegisterIn,
+    TokenResponse,
+    UserCreateIn,
+    UserPage,
+    UserPublic,
+    UserUpdateIn,
+)
+
 
 class HealthResponse(BaseModel):
     """Response of GET /health."""
@@ -10,3 +20,15 @@ class HealthResponse(BaseModel):
     database: str
     app: str
     version: str
+
+
+__all__ = [
+    "HealthResponse",
+    "LoginIn",
+    "RegisterIn",
+    "TokenResponse",
+    "UserCreateIn",
+    "UserPage",
+    "UserPublic",
+    "UserUpdateIn",
+]

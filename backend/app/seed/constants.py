@@ -112,8 +112,9 @@ ROUTES = [
 ]
 
 # Coded routes: real PK ranges, 100 m segments (CR-01).
-# `ranges` = (pk_start, pk_end, V85 in km/h). V85 values come from Table 2.
-# DEMO assumption: RN1 Hassi Amor = 100 km/h, RN1 Gabès–Médenine = 75 km/h.
+# `ranges` = (pk_start, pk_end, V85 in km/h). V85 values come from Table 2:
+# RN1 Hassi Amor = 75, RN19 = 96, RL941 Aghir–Houmt Souk = 81.
+# DEMO assumption (D5): RN1 Gabès–Médenine has no measurement; 75 is reused.
 CODED_ROUTES = {
     "RN1": {
         "polyline": [
@@ -124,7 +125,7 @@ CODED_ROUTES = {
             (10.420, 33.450),
             (10.500, 33.350),  # Médenine
         ],
-        "ranges": [(452100, 476700, 100), (482600, 494800, 75)],
+        "ranges": [(452100, 476700, 75), (482600, 494800, 75)],
     },
     "RN19": {
         "polyline": [
@@ -181,7 +182,7 @@ COARSE_ROUTES = [
         "route": "RR118",
         "section": 1,
         "length_m": 24000,
-        "v85": 90,  # not in Table 2 -> DEMO value
+        "v85": 100,  # Table 2, RR118 Oued Bouhamed
         "polyline": [(10.550, 33.380), (10.450, 33.500), (10.350, 33.620)],
     },
 ]

@@ -25,6 +25,12 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-road_safety}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (copy .env.example)}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?set DEMO_ADMIN_PASSWORD in .env}
+      DEMO_RESPONSABLE_PASSWORD: ${DEMO_RESPONSABLE_PASSWORD:?set DEMO_RESPONSABLE_PASSWORD in .env}
+      DEMO_CITOYEN_PASSWORD: ${DEMO_CITOYEN_PASSWORD:?set DEMO_CITOYEN_PASSWORD in .env}
     ports:
       - "8000:8000"
     volumes:

@@ -64,3 +64,24 @@ result reproducible.
 9. **Routes**: the `route` table has the 6 axes. The 8 itineraries of Table 1 are
    listed in `route.description`, not as separate rows, because a segment must
    belong to one axis.
+
+## D5 — V85 mapping corrected (2026-12-10)
+
+The V85 values of PROMPT-01 were attached to the wrong routes. This entry replaces
+D4 points 4 and 5 and follows Table 2 of the report exactly:
+
+| Route | V85 (km/h) |
+|---|---|
+| RL941 Aghir – Houmt Souk | 81 |
+| RR117 El May | 90 |
+| RR117 côté Zarzis | 96 |
+| RN19 | 96 |
+| RR108, first half (point 1) | 92 |
+| RR108, second half (point 2) | 84 |
+| RR118 Oued Bouhamed | 100 |
+| RN1 Hassi Amor | 75 |
+| RN1 Gabès – Médenine | 75 (assumption) |
+
+RN1 Gabès–Médenine has no V85 measurement; the Hassi Amor value is reused and
+flagged as an assumption. Speed limits are separate demo values and do not
+change. `backend/tests/test_v85_mapping.py` freezes this table.
