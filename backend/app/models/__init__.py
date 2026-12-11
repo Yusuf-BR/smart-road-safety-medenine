@@ -9,10 +9,11 @@ from app.models.parametre import Historique, Parametre, SourceDonnee, Utilisateu
 from app.models.recommandation import Intervention, Recommandation
 from app.models.risque import AccidentAgrege, Risque
 from app.models.segment import Etoiles, Route, Segment, SegmentAttribut
-from app.models.signalement import Signalement
+from app.models.signalement import AlerteSegment, Signalement
 
 __all__ = [
     "AccidentAgrege",
+    "AlerteSegment",
     "ContreMesure",
     "Etoiles",
     "Historique",

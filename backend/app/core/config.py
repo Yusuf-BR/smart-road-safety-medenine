@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     # bcrypt work factor (D6). 12 in production; tests set 4 to stay fast.
     bcrypt_rounds: int = 12
 
+    # Directory where citizen-report photos are stored. Mounted as a Docker volume
+    # in production; gitignored. Default is relative to the working directory.
+    upload_dir: str = "uploads"
+
     @property
     def cors_origin_list(self) -> list[str]:
         """Allowed CORS origins as a list."""

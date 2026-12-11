@@ -15,6 +15,7 @@ documented in `docs/testing.md`.
 """
 
 import os
+import tempfile
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
@@ -27,6 +28,8 @@ os.environ.setdefault("DEMO_RESPONSABLE_PASSWORD", "demo-responsable-2026")
 os.environ.setdefault("DEMO_CITOYEN_PASSWORD", "demo-citoyen-2026")
 # Low bcrypt work factor: the suite hashes hundreds of passwords (D6).
 os.environ["BCRYPT_ROUNDS"] = "4"
+# Report photos go to a temporary directory: tests never write into the repo.
+os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="srs-uploads-")
 
 from collections.abc import Iterator  # noqa: E402
 

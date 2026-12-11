@@ -56,3 +56,17 @@ gives 401.
 - `conftest.py` sets `BCRYPT_ROUNDS=4` before any app import (D6). Production
   hashes at 12. `test_bcrypt_default_cost.py` keeps both values in place.
 - No `.env` is needed: fake secrets and passwords are set in `conftest.py`.
+
+## Citizen-report helpers (Prompt 06)
+
+`tests/report_helpers.py` provides `post_report(...)` (multipart creation),
+`segment_midpoint(session, code)` (a point on a seeded segment), `offset_lat` /
+`offset_lon`, and `fix_clock(monkeypatch, moment)` which freezes the service
+clock for the daily limit and the seven-day duplicate window.
+
+Photo tests build real images with Pillow: `make_jpeg()`, `make_png()` and
+`jpeg_with_gps()` (a JPEG carrying a GPS EXIF block). The API re-encodes every
+upload, so the tests read the stored file and assert the GPS block is gone and
+the stored name is a random UUID, never the uploaded filename. `conftest.py`
+points `UPLOAD_DIR` at a temporary directory, so the suite never writes into the
+repository and no photo needs an external fixture.

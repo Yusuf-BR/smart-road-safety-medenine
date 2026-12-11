@@ -242,3 +242,39 @@ only when the measured geodesic length is between 98 and 102 m (CR-01). The
 stored `longueur` is the measured length, not a rounded 100 m. The upload is
 capped at 5 MB and every import writes one `source_donnee` row and one
 `historique` row (CR-09).
+
+## D16 — Report attachment: nearest segment, 422 beyond 100 m (2026-12-11)
+
+A report point is attached to the nearest segment using the GiST `<->` candidate
+and then the exact `ST_Distance` on `geography`. The maximum attachment distance
+is the versioned parameter `distance_max_rattachement_m` (100 m, DEMO). Beyond
+it the API answers 422 with the distance to the nearest axis instead of
+attaching the report to a far segment. The point must lie inside the Médenine
+bounding box. `backend/tests/test_report_nearest_segment.py`.
+
+## D17 — Duplicates are flagged, never blocked (2026-12-11)
+
+When a report of the same category exists within 25 m, was created within the
+last seven days and is not rejected, the new report stores `doublon_de_id` and is
+still created. Detection uses `ST_DWithin` on `geography` (metres). The radius
+and the seven-day window are fixed constants in the service, not parameters:
+they only flag a possible duplicate, so a genuine second observation is never
+lost. `backend/tests/test_report_duplicates.py`.
+
+## D18 — Optional photo: magic bytes, Pillow re-encode, UUID name (2026-12-11)
+
+Photos are optional. The declared content type and the client file name are
+never trusted: the format is detected from the magic bytes and confirmed by
+Pillow, then the image is rebuilt from its pixels and re-encoded, which strips
+all metadata (including EXIF GPS) and neutralises polyglot files. Only JPEG and
+PNG up to 5 MB are accepted. Files are stored under `UPLOAD_DIR` (mounted Docker
+volume, gitignored) with a random UUID name; serving requires the owner, a
+responsable or an admin, and the response carries
+`X-Content-Type-Options: nosniff`. `backend/tests/test_report_photo.py`.
+
+## D19 — Daily report limit for citizens (2026-12-11)
+
+`signalements_max_par_jour` (5, DEMO) limits a citoyen per UTC day; the next
+report returns 429. `responsable` and `admin` are exempt. The service exposes a
+module-level `utcnow()` so tests freeze the clock and check the day boundary.
+`backend/tests/test_report_rate_limit.py`.

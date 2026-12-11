@@ -31,10 +31,13 @@ services:
       DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?set DEMO_ADMIN_PASSWORD in .env}
       DEMO_RESPONSABLE_PASSWORD: ${DEMO_RESPONSABLE_PASSWORD:?set DEMO_RESPONSABLE_PASSWORD in .env}
       DEMO_CITOYEN_PASSWORD: ${DEMO_CITOYEN_PASSWORD:?set DEMO_CITOYEN_PASSWORD in .env}
+      # Citizen-report photos are stored on a mounted, gitignored volume.
+      UPLOAD_DIR: ${UPLOAD_DIR:-/app/uploads}
     ports:
       - "8000:8000"
     volumes:
       - ./backend:/app
+      - ./uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
