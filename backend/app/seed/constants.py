@@ -232,11 +232,29 @@ STAR_DATE_BEFORE = date(2022, 1, 15)
 STAR_DATE_AFTER = date(2024, 6, 15)
 
 ACCIDENT_YEARS = (2021, 2022, 2023)
-HIGH_ACCIDENT_ROUTES = ("RN1", "RN19", "RL941")
+
+# DEMO death frequency per segment and per year, by route (D12). The report
+# ranks RN1 and RN19 as the most dangerous axes and RL941 as a high-risk road,
+# so the three coded routes carry more accidents than the coarse regional roads.
+DEATH_PROBABILITY = {"RN1": 0.20, "RN19": 0.12, "RL941": 0.10}
+DEFAULT_DEATH_PROBABILITY = 0.02
+
+# Tejra hotspot: one death and one serious injury per year on each segment, so
+# the density reaches the `cap_densite` saturation (D12).
+TEJRA_DEATH_PER_YEAR = 1
+TEJRA_SERIOUS_PER_YEAR = 1
 
 # Tejra zone: 3-lane road with unreadable markings (RG-12), RN1 PK 467+400-468+400.
 TEJRA_PK_START = 467400
 TEJRA_PK_END = 468400
+TEJRA_STARS_BEFORE = 1  # imported DEMO star value of the hotspot (CR-02)
+
+# DEMO low-risk reference stretch (D12): 400 m of RN1 recently rebuilt, with no
+# obstacle, no junction and no accident. It gives the demo map its green
+# (class 1) segments. Stars stay imported rows, never computed (CR-02).
+SAFE_PK_START = 472900
+SAFE_PK_END = 473300
+SAFE_STARS_BEFORE = 5
 FISH_TAIL_GUARDRAILS_ON_RN1 = 41
 
 # Economic and score parameters, version 1 (CR-07).

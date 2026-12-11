@@ -171,3 +171,44 @@ and the left side is the driver side. This gives: catalogue 41 (right) -> Table 
 line 3 (passager), 42 (left) -> line 2 (conducteur), 47/48 (right) -> line 14
 (passager), 171/172 (left) -> line 13 (conducteur). The label of the BCR result
 stays "BCR de référence du rapport (correspondance à valider)".
+
+## D12 — Calibration of the DEMO data to the report's ranking (2026-12-11)
+
+The first DEMO seed did not match the report: RN1 scored 37.1, below RN19
+(54.5), RL941 (51.2) and the three RR routes (50.0 to 53.0). The cause was the
+attribute seed: `obstacle_lateral_lt5m` was copied from `courbe_vitesse_gt80`,
+which was itself true whenever V85 was above 80 km/h. RN1 has V85 = 75 km/h, so
+it had almost no obstacle (factor 0.02), while every other route was treated as
+one endless curve (factor 0.75).
+
+The seed is now calibrated to the report's qualitative ranking. No score
+formula, weight or threshold changed. Only the DEMO data changed (all labelled
+DEMO, CR-09):
+
+1. **Obstacles on straights.** About 30 % of the segments above 80 km/h are
+   curves, and 96 % of those curves carry a lateral obstacle. Straights carry an
+   obstacle with a per-route probability (RN1 0.85, RN19 0.70, RL941 0.45,
+   coarse routes 0.30). Most obstacle segments are therefore straights, and
+   RG-01 and RG-03 no longer have the same count.
+2. **Accidents.** One death probability per segment and per year, by route:
+   RN1 0.20, RN19 0.12, RL941 0.10, coarse routes 0.02. The three coded routes
+   of the report carry the accidents.
+3. **Tejra hotspot** (RN1 PK 467+400 to 468+400, 10 segments): 1 imported
+   occupant star, one death and one serious injury per year, lateral obstacle,
+   fast curve, pedestrian crossing of 14 m, sidewalk absent, T-junction,
+   degraded marking, `route_3_voies_illisible`. The density saturates
+   `cap_densite` and every segment is class 5 (black).
+4. **Low-risk reference stretch** (RN1 PK 472+900 to 473+300, 4 segments):
+   recently rebuilt, no obstacle, no junction, no accident, 5 imported stars.
+   It gives the demo map its green (class 1) segments, so all five classes are
+   populated.
+5. **Stars stay imported.** The forced values (1 star at Tejra, 5 stars on the
+   reference stretch) are written by swapping with segments of the same route
+   that already carry the target value. The RN1 occupant distribution is
+   therefore unchanged and `test_stars_calibration.py` still passes (CR-02).
+
+Result after recompute: RN1 51.7, RN19 51.6, RL941 45.9, RR108 45.0, RR118 43.9,
+RR117 42.9. Classes: 5 green, 102 yellow, 418 orange, 106 red, 10 black. The
+ranking is a DEMO choice aligned with the report's qualitative statements; it
+must be confirmed with the supervisor. `backend/tests/test_risk_calibration.py`
+freezes it.
