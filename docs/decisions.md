@@ -212,3 +212,33 @@ RR117 42.9. Classes: 5 green, 102 yellow, 418 orange, 106 red, 10 black. The
 ranking is a DEMO choice aligned with the report's qualitative statements; it
 must be confirmed with the supervisor. `backend/tests/test_risk_calibration.py`
 freezes it.
+
+## D13 — Star-layer colours: black = 1★ … green = 5★ (2026-12-11)
+
+The `etoiles_occupant` map layer shows the imported occupant Star Rating with
+the five CR-04 colours, mapped as black = 1★, red = 2★, orange = 3★, yellow =
+4★, green = 5★. This is an assumption to confirm against the report legend.
+Stars stay imported rows from VIDA and are never computed (CR-02);
+`backend/tests/test_layers_legend.py` freezes the mapping and
+`backend/tests/test_stars_never_computed.py` scans the sources.
+
+## D14 — Map layer classification thresholds (2026-12-11)
+
+The density, collective-risk and retained-speed layers each need four
+boundaries to produce the five CR-04 colours. They are seeded as versioned DEMO
+parameters (`borne_densite_1..4` = 1/3/6/10 F&SI per km per year,
+`borne_collectif_1..4` = 0.25/0.45/0.65/0.85 index, `borne_vitesse_1..4` =
+50/70/90/110 km/h) so a change writes a history row (CR-07). The infrastructure
+density and collective-risk layers keep separate thresholds, legends and usage
+messages (CR-06). All values must be validated by the supervisor.
+
+## D15 — Segment import behaviour (2026-12-11)
+
+`POST /import/segments` upserts on the stable segment code and never touches
+`etoiles` or `segment_attribut` (CR-02, CR-14). A row whose `route_code` is not
+an existing axis is rejected rather than creating a new route: the six axes are
+transcribed from the report and stay controlled. `segmente_100m` is set to true
+only when the measured geodesic length is between 98 and 102 m (CR-01). The
+stored `longueur` is the measured length, not a rounded 100 m. The upload is
+capped at 5 MB and every import writes one `source_donnee` row and one
+`historique` row (CR-09).

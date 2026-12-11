@@ -132,3 +132,20 @@ Allowed browser origins come from `CORS_ORIGINS` (never a wildcard).
 - The internal 0–100 indicator is an "indicateur d'aide à la décision", never a
   Star Rating nor an accident probability (CR-03).
 - Economic parameters are versioned in the `parametre` table (CR-07).
+
+## Segments, layers and import API (Prompt 05)
+
+These routes are documented with locks in Swagger (`/docs`). Every read route
+accepts any authenticated role; the import is admin only.
+
+| Route | Purpose |
+|---|---|
+| `GET /routes` | The six axes with itinerary count, length, segment count and source. |
+| `GET /segments` | GeoJSON FeatureCollection for one `layer` (`etoiles_occupant`, `densite_risque`, `risque_collectif`, `vitesse_v85`, `score_risque`); filters `route`, `classe` (1–5), `bbox=minx,miny,maxx,maxy`, `limit` (max 2000), `offset`. |
+| `GET /segments/{id}` | Segment sheet: centroid, imported stars per user/period, attributes, sources and score class/colour (the number is reserved to admin and responsable). |
+| `GET /layers` | The five layers with legend (5 colours) and usage message; density and collective-risk layers are distinct (CR-06). |
+| `GET /meta/methodology` | CR-10 banner, CR-12 under-reporting note and CR-03 mention. |
+| `POST /import/segments` | CSV or GeoJSON upload plus `source_nom`, `source_date`, `source_version`; per-row validation, idempotent upsert, 5 MB limit. |
+
+The map UI is intentionally left to the frontend developer: every legend colour,
+legend text, usage message and source label comes from these endpoints.
