@@ -305,6 +305,9 @@ PARAMETRES = {
     "borne_vitesse_2": "70",
     "borne_vitesse_3": "90",
     "borne_vitesse_4": "110",
+    # Report module (Prompt 06). Versioned, DEMO, to validate with the supervisor.
+    "distance_max_rattachement_m": "100",
+    "signalements_max_par_jour": "5",
 }
 
 # Reference plan, Table 5, p. 37 of the report. Transcribed values, converted to

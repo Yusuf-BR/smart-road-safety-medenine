@@ -88,9 +88,12 @@ def _inputs_from_row(
 
 
 def compute_all(
-    session: Session, route_code: str | None = None, utilisateur_id: int | None = None
+    session: Session,
+    route_code: str | None = None,
+    utilisateur_id: int | None = None,
+    segment_id: int | None = None,
 ) -> dict:
-    """Recompute every segment (optionally one route) and store the result.
+    """Recompute every segment (optionally one route or one segment).
 
     Idempotent: the previous `risque` rows of the target segments are replaced.
     """
@@ -114,6 +117,8 @@ def compute_all(
     )
     if route_code is not None:
         statement = statement.where(Route.code == route_code)
+    if segment_id is not None:
+        statement = statement.where(Segment.id == segment_id)
 
     rows = session.execute(statement).all()
     segment_ids = [row[0].id for row in rows]
@@ -144,11 +149,17 @@ def compute_all(
         "donnees_incompletes": incomplete,
         "version_formule": FORMULA_VERSION,
         "route": route_code,
+        "segment_id": segment_id,
     }
+    identifiant = (
+        f"segment:{segment_id}"
+        if segment_id is not None
+        else (route_code or "*")
+    )
     session.add(
         Historique(
             entite="risque",
-            identifiant=route_code or "*",
+            identifiant=identifiant,
             ancienne_valeur=None,
             nouvelle_valeur=json.dumps(
                 {
@@ -164,6 +175,13 @@ def compute_all(
     )
     session.flush()
     return summary
+
+
+def recompute_segment(
+    session: Session, segment_id: int, utilisateur_id: int | None = None
+) -> dict:
+    """Recompute one segment only (used after a report is validated)."""
+    return compute_all(session, segment_id=segment_id, utilisateur_id=utilisateur_id)
 
 
 def get_risk(session: Session, segment_id: int) -> tuple[Risque, Segment, str] | None:

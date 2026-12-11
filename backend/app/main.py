@@ -13,6 +13,7 @@ from app.api import (
     import_router,
     parameters_router,
     recommendations_router,
+    reports_router,
     risk_router,
     segments_router,
     users_router,
@@ -46,3 +47,4 @@ app.include_router(recommendations_router)
 app.include_router(parameters_router)
 app.include_router(segments_router)
 app.include_router(import_router)
+app.include_router(reports_router)

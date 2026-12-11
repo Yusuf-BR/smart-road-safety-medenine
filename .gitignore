@@ -26,3 +26,4 @@ Thumbs.db
 # Local data
 *.log
 pgdata/
+uploads/
