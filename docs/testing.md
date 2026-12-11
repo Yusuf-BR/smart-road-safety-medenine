@@ -44,3 +44,6 @@ gives 401.
 - Tables are truncated before each test.
 - The `seeded` fixture applies the full seed, including the three DEMO accounts
   (`admin@demo.tn`, `responsable@demo.tn`, `citoyen@demo.tn`).
+- `conftest.py` sets `BCRYPT_ROUNDS=4` before any app import (D6). Production
+  hashes at 12. `test_bcrypt_default_cost.py` keeps both values in place.
+- No `.env` is needed: fake secrets and passwords are set in `conftest.py`.

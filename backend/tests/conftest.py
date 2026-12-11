@@ -20,6 +20,8 @@ os.environ.setdefault("JWT_SECRET", "test-only-secret-not-used-anywhere-else")
 os.environ.setdefault("DEMO_ADMIN_PASSWORD", "demo-admin-2026")
 os.environ.setdefault("DEMO_RESPONSABLE_PASSWORD", "demo-responsable-2026")
 os.environ.setdefault("DEMO_CITOYEN_PASSWORD", "demo-citoyen-2026")
+# Low bcrypt work factor: the suite hashes hundreds of passwords (D6).
+os.environ["BCRYPT_ROUNDS"] = "4"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

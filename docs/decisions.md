@@ -85,3 +85,13 @@ D4 points 4 and 5 and follows Table 2 of the report exactly:
 RN1 Gabès–Médenine has no V85 measurement; the Hassi Amor value is reused and
 flagged as an assumption. Speed limits are separate demo values and do not
 change. `backend/tests/test_v85_mapping.py` freezes this table.
+
+## D6 — bcrypt cost is 12 in production and 4 in tests (2026-12-10)
+
+bcrypt cost is 12 in production and 4 in tests, to keep the suite fast. The
+work factor is the setting `BCRYPT_ROUNDS` (default 12, from the environment).
+`backend/tests/conftest.py` forces `BCRYPT_ROUNDS=4` before any app import, so
+the hundreds of test hashes cost milliseconds instead of tenths of a second.
+Only the test process lowers it: a deployment that sets nothing hashes at 12.
+`backend/tests/test_bcrypt_default_cost.py` checks both sides and that the
+stored hash carries the configured cost. This changes no API behavior.
