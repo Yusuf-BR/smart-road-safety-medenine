@@ -54,8 +54,8 @@ code. Scores are rounded to an integer before classification.
 
 ## 4. Parameters (versioned, CR-07)
 
-All values are DEMO and "à valider avec l'encadrant". A change inserts a new
-version and one `historique` row. Never edit a row in place.
+All values are DEMO team design choices, frozen by the tests. A change inserts a
+new version and one `historique` row. Never edit a row in place.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -119,8 +119,10 @@ status, and the service itself refuses any other role.
 
 No effectiveness factor is invented. The programme BCR is the report's own BCR,
 linked through this fixed correspondence and labelled
-"BCR de référence du rapport (correspondance à valider)". Other ids give
-`bcr = null` ("non disponible"). `qualifie` = BCR > `seuil_bcr`.
+"BCR de référence du rapport (correspondance à valider)". The label flags the
+correspondence as a documented project assumption; it is frozen by
+`test_economics.py`. Other ids give `bcr = null` ("non disponible"). `qualifie` =
+BCR > `seuil_bcr`.
 
 | Catalogue id | Table 5 line |
 |---|---|
@@ -140,12 +142,29 @@ linked through this fixed correspondence and labelled
 
 ## 7. Limits
 
-- Demo data: weights, thresholds and attributes are DEMO and must be validated
-  by the supervisor.
+- Demo data: weights, thresholds and attributes are DEMO team choices, frozen
+  by the tests (D8, D9, D12, D14, D24). No learned model is involved.
 - The star values are demo imports, never a computation (CR-02).
-- The BCR correspondence and the two-way assumption (D10) are approximations of
-  the report and must be confirmed.
+- The BCR correspondence and the two-way assumption (D10) are documented
+  approximations of the report, frozen by the tests; they can be revised through
+  the decision log.
 - The score measures infrastructure risk only; it does not cover the law and
   awareness layer (CR-06, CR-10).
 - Under-reporting of accidents (CR-12) is why the score also uses proactive
   factors.
+
+## 8. Calibration rationale
+
+The DEMO values are deliberate, not arbitrary. The six weights
+(25/20/20/15/10/10) are the initial weights of the cahier. The speed bounds
+30/110 cover the observed retained-speed range and map it to 0..1. The density
+cap 10 comes from the seeded distribution (median 0, 90th percentile 10, maximum
+20): it saturates the top decile while still separating the other segments (D8).
+The report cap 3 saturates the factor after three validated reports, below the
+daily limit of five. The class bounds 20/40/60/80 are the five iRAP classes
+(CR-04). The layer boundaries split the seeded distributions so that each of the
+five colours is populated (D14, D24). The star colours follow the team mapping of
+D13. Finally, the DEMO data — not the formula — was calibrated so that the route
+ranking and the Tejra / reference stretches match the report's qualitative
+statements (D12). Every value is versioned and frozen by a test; changing it
+writes a history row (CR-07) and requires a recompute.

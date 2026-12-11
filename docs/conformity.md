@@ -4,6 +4,10 @@ Status after PROMPT-07 and the remaining-gaps follow-up (layers, profile,
 password reset, attribute import, CSV export). Rules not touched yet are marked
 "later".
 
+The DEMO values (weights, thresholds, calibration) are team design choices with a
+documented rationale, frozen by the tests; "DEMO" means synthetic and
+reproducible (CR-09), not provisional. No external approval step is required.
+
 | ID | Status | Proof |
 |---|---|---|
 | CR-01 | done | `segment.pk_debut/pk_fin` (metres) + `segmente_100m`; `backend/app/services/segmentation.py`; `backend/tests/test_segmentation.py` checks 100 m ±2 m, contiguous PK, stable codes and coarse routes marked `segmente_100m = false`. The import recomputes `segmente_100m` from the measured length (98–102 m): `backend/tests/test_import_segments.py`. A report attaches to the nearest 100 m segment (GiST `<->` then `ST_Distance` on geography) and a point beyond the 100 m limit is 422: `test_report_nearest_segment.py`. |

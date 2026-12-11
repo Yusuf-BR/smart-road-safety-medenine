@@ -132,6 +132,9 @@ Allowed browser origins come from `CORS_ORIGINS` (never a wildcard).
 - The internal 0–100 indicator is an "indicateur d'aide à la décision", never a
   Star Rating nor an accident probability (CR-03).
 - Economic parameters are versioned in the `parametre` table (CR-07).
+- The DEMO values are team design choices with a documented rationale, frozen by
+  the tests; "DEMO" means synthetic and reproducible (CR-09), not provisional.
+  No external approval step is required.
 
 ## Segments, layers and import API (Prompt 05)
 

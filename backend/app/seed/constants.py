@@ -272,8 +272,8 @@ PARAMETRES = {
     "poids_densite_accidents_fsi": "15",
     "poids_intersections_pietons": "10",
     "poids_signalements_valides": "10",
-    # Module 4 normalisation and thresholds (D8, D9). DEMO values, to be
-    # validated by the supervisor.
+    # Module 4 normalisation and thresholds (D8, D9). DEMO team values,
+    # frozen by the tests.
     "v_bas": "30",
     "v_haut": "110",
     "cap_densite": "10",
@@ -305,7 +305,7 @@ PARAMETRES = {
     "borne_vitesse_2": "70",
     "borne_vitesse_3": "90",
     "borne_vitesse_4": "110",
-    # Report module (Prompt 06). Versioned, DEMO, to validate with the supervisor.
+    # Report module (Prompt 06). Versioned DEMO team values, frozen by the tests.
     "distance_max_rattachement_m": "100",
     "signalements_max_par_jour": "5",
     # CA-09 report and intervention map layers. DEMO values, to validate.
