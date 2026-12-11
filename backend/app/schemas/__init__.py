@@ -4,6 +4,8 @@ from pydantic import BaseModel
 
 from app.schemas.auth import (
     LoginIn,
+    PasswordResetIn,
+    ProfileUpdateIn,
     RegisterIn,
     TokenResponse,
     UserCreateIn,
@@ -25,6 +27,8 @@ class HealthResponse(BaseModel):
 __all__ = [
     "HealthResponse",
     "LoginIn",
+    "PasswordResetIn",
+    "ProfileUpdateIn",
     "RegisterIn",
     "TokenResponse",
     "UserCreateIn",

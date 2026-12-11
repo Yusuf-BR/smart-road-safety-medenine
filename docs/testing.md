@@ -80,3 +80,17 @@ inside the test transaction and checks idempotency and DEMO labelling. The
 dashboard tests compare every indicator to a direct SQL count, and
 `test_dashboard_charts.py` checks the five official classes, seven categories and
 four statuses with zero counts included.
+
+## Remaining-gaps tests (profile, layers, attribute import, CSV)
+
+- `test_profile.py` / `test_password_reset.py` create a user with `make_user`
+  (known password) and sign a real token with `create_access_token` to exercise
+  `PATCH /auth/me` and the admin reset.
+- `test_report_intervention_layers.py` checks the two CA-09 segment layers
+  (`signalements`, `interventions`): zero reports/interventions are
+  `non_calcule`, a positive count gives class 1.
+- `test_import_attributes.py` builds a CSV/GeoJSON attribute file and checks the
+  upsert, the source metadata, per-row rejection with line numbers, and that
+  stars and segment speeds are untouched.
+- `test_segments_export.py` checks the CSV view and the shared
+  `neutralise_cell` helper used by both exports.

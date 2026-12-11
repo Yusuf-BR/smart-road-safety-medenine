@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_session
 from app.core.security import require_role
 from app.models import Utilisateur
+from app.services import import_attributes as attribute_service
 from app.services import import_segments as import_service
 
 router = APIRouter(prefix="/import", tags=["import"])
@@ -40,6 +41,38 @@ def import_segments(
     except import_service.TooLarge as error:
         raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, str(error))
     except import_service.InvalidImport as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
+    session.commit()
+    return result
+
+
+@router.post(
+    "/segment-attributes",
+    summary="Importer des attributs de segments (CSV ou GeoJSON)",
+)
+def import_segment_attributes(
+    file: UploadFile = File(...),
+    source_nom: str = Form(...),
+    source_date: str = Form(...),
+    source_version: str = Form(...),
+    session: Session = Depends(get_session),
+    user: Utilisateur = Depends(admin_only),
+) -> dict:
+    """Update `segment_attribut` only; stars and segment speeds are untouched."""
+    content = file.file.read(attribute_service.MAX_IMPORT_BYTES + 1)
+    try:
+        result = attribute_service.import_attributes(
+            session,
+            content,
+            filename=file.filename,
+            source_nom=source_nom,
+            source_date=source_date,
+            source_version=source_version,
+            utilisateur_id=user.id,
+        )
+    except attribute_service.TooLarge as error:
+        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, str(error))
+    except attribute_service.InvalidImport as error:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
     session.commit()
     return result

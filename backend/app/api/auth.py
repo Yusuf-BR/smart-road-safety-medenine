@@ -11,7 +11,7 @@ from app.core.config import settings
 from app.core.db import get_session
 from app.core.security import create_access_token, require_role
 from app.models import Utilisateur
-from app.schemas.auth import LoginIn, RegisterIn, TokenResponse, UserPublic
+from app.schemas.auth import LoginIn, ProfileUpdateIn, RegisterIn, TokenResponse, UserPublic
 from app.services import auth as auth_service
 
 router = APIRouter(prefix="/auth", tags=["authentification"])
@@ -58,3 +58,26 @@ def login(payload: LoginIn, session: Session = Depends(get_session)) -> TokenRes
 def me(current_user: Utilisateur = Depends(require_role(*ALL_ROLES))) -> Utilisateur:
     """Return the authenticated user."""
     return current_user
+
+
+@router.patch("/me", response_model=UserPublic, summary="Mettre à jour son profil")
+def update_me(
+    payload: ProfileUpdateIn,
+    session: Session = Depends(get_session),
+    current_user: Utilisateur = Depends(require_role(*ALL_ROLES)),
+) -> Utilisateur:
+    """Change the name and/or password of the authenticated user (UT-06).
+
+    A password change needs the current password. Role and e-mail are not
+    editable here.
+    """
+    try:
+        return auth_service.update_profile(
+            session,
+            current_user,
+            nom=payload.nom,
+            current_password=payload.current_password,
+            new_password=payload.new_password,
+        )
+    except auth_service.InvalidInput as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))

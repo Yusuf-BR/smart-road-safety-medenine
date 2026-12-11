@@ -190,3 +190,70 @@ def update_user(
     session.commit()
     session.refresh(user)
     return user
+
+
+def update_profile(
+    session: Session,
+    user: "Utilisateur",
+    nom: str | None = None,
+    current_password: str | None = None,
+    new_password: str | None = None,
+) -> "Utilisateur":
+    """Self-service profile update (UT-06).
+
+    A password change requires the current password. Role, e-mail and active flag
+    cannot be changed here; the schema rejects extra fields. Passwords are never
+    journaled.
+    """
+    changes: list[tuple[str, str | None, str]] = []
+
+    if nom is not None:
+        cleaned = nom.strip()
+        if len(cleaned) < 2:
+            raise InvalidInput("Le nom doit contenir au moins 2 caractères.")
+        if cleaned != user.nom:
+            changes.append(("nom", user.nom, cleaned))
+            user.nom = cleaned
+
+    if new_password is not None:
+        if not current_password or not verify_password(
+            current_password, user.mot_de_passe_hache
+        ):
+            raise InvalidInput("Mot de passe actuel incorrect.")
+        validate_password(new_password)
+        user.mot_de_passe_hache = hash_password(new_password)
+        changes.append(("mot_de_passe", None, "modifié"))
+
+    for field, old, new in changes:
+        journal(
+            session,
+            "utilisateur",
+            str(user.id),
+            f"{field}={old}" if old else None,
+            f"{field}={new}",
+            user.id,
+        )
+
+    session.commit()
+    session.refresh(user)
+    return user
+
+
+def reset_password(
+    session: Session, user_id: int, new_password: str, acteur_id: int
+) -> "Utilisateur":
+    """Admin-assisted password reset (UT-07; no e-mail service in version 1)."""
+    validate_password(new_password)
+    user = get_user(session, user_id)
+    user.mot_de_passe_hache = hash_password(new_password)
+    journal(
+        session,
+        "utilisateur",
+        str(user.id),
+        "mot_de_passe",
+        "mot_de_passe réinitialisé",
+        acteur_id,
+    )
+    session.commit()
+    session.refresh(user)
+    return user

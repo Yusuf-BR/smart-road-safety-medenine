@@ -4,7 +4,7 @@ Routers only validate, call a service and return. Every route requires an
 authenticated user; the minimum role is `citoyen` for the read routes.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.db import get_session
@@ -57,6 +57,39 @@ def list_segments(
         bbox=bounding_box,
         limit=limit,
         offset=offset,
+    )
+
+
+@router.get("/segments/export.csv", summary="Exporter la vue des segments en CSV")
+def export_segments_csv(
+    route: str | None = None,
+    layer: str = Query("score_risque", description="Couche affichée"),
+    classe: int | None = Query(None, ge=1, le=5),
+    bbox: str | None = Query(None, description="minx,miny,maxx,maxy"),
+    session: Session = Depends(get_session),
+    _: Utilisateur = Depends(authenticated),
+) -> Response:
+    """The current segment view as CSV (CA-11), with injection-safe cells."""
+    if layer not in LAYER_IDS:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            f"couche inconnue : {layer}",
+        )
+    try:
+        bounding_box = segments_service.parse_bbox(bbox) if bbox else None
+    except ValueError as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
+    csv_text = segments_service.export_csv(
+        session,
+        route_code=route,
+        layer=layer,
+        classe=classe,
+        bbox=bounding_box,
+    )
+    return Response(
+        content=csv_text,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="segments.csv"'},
     )
 
 

@@ -11,6 +11,8 @@ EXPECTED_LAYERS = {
     "risque_collectif",
     "vitesse_v85",
     "score_risque",
+    "signalements",
+    "interventions",
 }
 
 
@@ -25,7 +27,7 @@ def test_requires_a_token(seeded):
     assert TestClient(app).get("/layers").status_code == 401
 
 
-def test_citoyen_gets_the_five_layers(seeded, client_as):
+def test_citoyen_gets_the_seven_layers(seeded, client_as):
     layers = _layers(client_as("citoyen"))
     assert set(layers) == EXPECTED_LAYERS
     for layer in layers.values():
@@ -55,6 +57,17 @@ def test_infrastructure_and_collective_layers_are_distinct(seeded, client_as):
     assert density["message_usage"] != collective["message_usage"]
     assert density["legend"] != collective["legend"]
     assert density["description"] != collective["description"]
+
+
+def test_report_and_intervention_layers_are_distinct(seeded, client_as):
+    """CA-09: reports and interventions are their own layers."""
+    layers = _layers(client_as("citoyen"))
+    reports = layers["signalements"]
+    interventions = layers["interventions"]
+    assert reports["message_usage"] != interventions["message_usage"]
+    assert reports["legend"] != interventions["legend"]
+    assert reports["source"]["nom"]
+    assert interventions["source"]["nom"]
 
 
 def test_star_legend_follows_decision_d13(seeded, client_as):

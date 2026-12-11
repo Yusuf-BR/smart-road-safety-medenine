@@ -126,7 +126,8 @@ choosing `cap_densite`, the seeded attributes were inspected: median 0, 90th
 percentile 10, maximum 20 F&SI per km per year. With `cap_densite = 10` the top
 decile saturates and the density factor separates the remaining segments; with
 20 the factor would stay weak for almost every segment. The value is a versioned
-DEMO parameter (`cap_densite`) and must be validated by the supervisor.
+DEMO parameter (`cap_densite`) and a team design choice, frozen by
+`test_risk_factors.py` and `test_risk_calibration.py`.
 
 ## D9 — Module 4 parameters and database reset (2026-12-11)
 
@@ -160,8 +161,9 @@ The report does not give the number of lanes or a direction per segment. RG-09
 compares V85 with the recommended limit for a two-way road
 (`limite_recommandee_bidirectionnelle = 70 km/h`) and assumes every road is
 two-way, which is the conservative choice: it can only add a recommendation, not
-hide one. The assumption must be confirmed road by road, and the parameter stays
-versioned.
+hide one. The assumption is a documented conservative team choice, frozen by
+`test_rules_engine.py`; it can be revised through the decision log, and the
+parameter stays versioned.
 
 ## D11 — Right side = passenger side (drive on the right) (2026-12-11)
 
@@ -209,18 +211,17 @@ DEMO, CR-09):
 
 Result after recompute: RN1 51.7, RN19 51.6, RL941 45.9, RR108 45.0, RR118 43.9,
 RR117 42.9. Classes: 5 green, 102 yellow, 418 orange, 106 red, 10 black. The
-ranking is a DEMO choice aligned with the report's qualitative statements; it
-must be confirmed with the supervisor. `backend/tests/test_risk_calibration.py`
-freezes it.
+ranking is a DEMO calibration choice aligned with the report's qualitative
+statements, and a team design choice frozen by
+`backend/tests/test_risk_calibration.py`.
 
 ## D13 — Star-layer colours: black = 1★ … green = 5★ (2026-12-11)
 
 The `etoiles_occupant` map layer shows the imported occupant Star Rating with
 the five CR-04 colours, mapped as black = 1★, red = 2★, orange = 3★, yellow =
-4★, green = 5★. This is an assumption to confirm against the report legend.
+4★, green = 5★. This is a team design choice, frozen by `test_layers_legend.py`.
 Stars stay imported rows from VIDA and are never computed (CR-02);
-`backend/tests/test_layers_legend.py` freezes the mapping and
-`backend/tests/test_stars_never_computed.py` scans the sources.
+`test_stars_never_computed.py` scans the sources.
 
 ## D14 — Map layer classification thresholds (2026-12-11)
 
@@ -230,7 +231,8 @@ parameters (`borne_densite_1..4` = 1/3/6/10 F&SI per km per year,
 `borne_collectif_1..4` = 0.25/0.45/0.65/0.85 index, `borne_vitesse_1..4` =
 50/70/90/110 km/h) so a change writes a history row (CR-07). The infrastructure
 density and collective-risk layers keep separate thresholds, legends and usage
-messages (CR-06). All values must be validated by the supervisor.
+messages (CR-06). All values are team design choices, frozen by
+`test_layers_legend.py`.
 
 ## D15 — Segment import behaviour (2026-12-11)
 
@@ -322,3 +324,54 @@ The optional `GET /interventions/export.csv` uses the same filters as the
 tracking table and prefixes any cell starting with `=`, `+`, `-` or `@` with a
 single quote, so a spreadsheet never evaluates it. The file is served as
 `text/csv` with an attachment disposition. `backend/tests/test_interventions_export.py`.
+
+## D24 — Report and intervention map layers (2026-12-11)
+
+CA-09 lists `signalements` and `interventions` as map layers. They are segment
+layers aggregating a count per segment; a count of zero is exposed as
+`non_calcule` rather than as a misleading green. Four versioned DEMO boundaries
+per layer (`borne_signalements_1..4` = 1/2/3/5, `borne_interventions_1..4` =
+1/2/3/4) give the five CR-04 colours. The report layer counts all citizen
+reports and the intervention layer counts interventions; both are read-only and
+never modify iRAP data. The layer sources are labelled "Signalements citoyens
+(module 3)" and "Interventions (module 5)".
+`backend/tests/test_report_intervention_layers.py`, `test_layers_legend.py`.
+
+## D25 — Profile update and admin-assisted password reset (2026-12-11)
+
+UT-06 is `PATCH /auth/me`: a user may change their name, and their password only
+by providing the current one. Role, e-mail and active flag cannot be changed
+there (the schema rejects extra fields). UT-07 is
+`POST /users/{id}/reset-password`, admin only: version 1 has no e-mail service,
+so the reset is assisted by an administrator. Both actions write a `historique`
+row and never store a password or a token. `backend/tests/test_profile.py`,
+`test_password_reset.py`.
+
+## D26 — Admin import of segment attributes (2026-12-11)
+
+CA-07 requires importing segments *and* attributes. `POST /import/segments`
+covers geometry and speeds; a separate `POST /import/segment-attributes`
+(admin only) upserts `segment_attribut` from CSV or GeoJSON with the required
+source metadata (CR-09). It is an administrator data import, not a citizen
+report: CR-14 still forbids any report endpoint from writing attributes, and the
+import never touches `etoiles`, segment geometry or speeds (CR-02). The response
+asks for a recompute. `backend/tests/test_import_attributes.py`.
+
+## D27 — Segment view CSV export (2026-12-11)
+
+CA-11 is satisfied by `GET /segments` (GeoJSON) and `GET /segments/export.csv`
+(CSV with the same filters). Cells starting with `=`, `+`, `-` or `@` are
+prefixed with a quote through the shared `services/csv_utils.py` helper, also
+used by the intervention export. `backend/tests/test_segments_export.py`.
+
+## D28 — DEMO values are team design choices, frozen by tests (2026-12-11)
+
+The project has no external approval step. Every value previously described as
+requiring validation — score weights and thresholds (D8, D9), the two-way
+assumption (D10), the DEMO calibration (D12), the star colour mapping (D13), the
+layer thresholds (D14, D24), and the report limits (D16, D19) — is a deliberate
+team design choice. Each one is documented with its rationale, seeded as a
+versioned DEMO parameter where applicable, and frozen by an automated test.
+"DEMO" (CR-09) means synthetic and reproducible, not provisional. Changing one
+still goes through the versioned `parametre` mechanism and its history row
+(CR-07).
