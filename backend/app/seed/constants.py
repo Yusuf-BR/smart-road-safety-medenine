@@ -254,6 +254,24 @@ PARAMETRES = {
     "poids_densite_accidents_fsi": "15",
     "poids_intersections_pietons": "10",
     "poids_signalements_valides": "10",
+    # Module 4 normalisation and thresholds (D8, D9). DEMO values, to be
+    # validated by the supervisor.
+    "v_bas": "30",
+    "v_haut": "110",
+    "cap_densite": "10",
+    "cap_signalements": "3",
+    "sous_poids_obstacle_lateral": "0.6",
+    "sous_poids_glissiere": "0.2",
+    "sous_poids_courbe": "0.2",
+    "sous_poids_carrefour": "0.4",
+    "sous_poids_pieton_sans_trottoir": "0.4",
+    "sous_poids_traversee_large": "0.2",
+    "nb_voies_defaut": "2",
+    "limite_recommandee_bidirectionnelle": "70",
+    "classe_borne_1": "20",
+    "classe_borne_2": "40",
+    "classe_borne_3": "60",
+    "classe_borne_4": "80",
 }
 
 # Reference plan, Table 5, p. 37 of the report. Transcribed values, converted to

@@ -118,3 +118,56 @@ order on every run to prove there is no order dependence. Result: 111 tests in
 about 7.5 s instead of 202 s. A test that needs to check a committed seed write
 (a real multi-connection commit) would have to run outside this transaction, but
 no current test does.
+
+## D8 — Accident density cap: 10 F&SI per km per year (2026-12-11)
+
+The density factor is `min(densite_accidents_fsi_km_an / cap_densite, 1)`. Before
+choosing `cap_densite`, the seeded attributes were inspected: median 0, 90th
+percentile 10, maximum 20 F&SI per km per year. With `cap_densite = 10` the top
+decile saturates and the density factor separates the remaining segments; with
+20 the factor would stay weak for almost every segment. The value is a versioned
+DEMO parameter (`cap_densite`) and must be validated by the supervisor.
+
+## D9 — Module 4 parameters and database reset (2026-12-11)
+
+The score needed 16 new parameters (`v_bas`, `v_haut`, `cap_densite`,
+`cap_signalements`, six sub-weights, `nb_voies_defaut`,
+`limite_recommandee_bidirectionnelle`, four class bounds). They are seeded as
+version 1 DEMO parameters, so a change through the API still creates version 2
+and one `historique` row (CR-07).
+
+No structural schema change was needed: `risque` already stores `score`,
+`classe`, `detail_facteurs` (JSON), `version_formule` and the date. A recompute
+deletes the previous rows of the target segments and inserts one current row per
+segment in the same transaction, so "latest per segment" holds without a new
+constraint or migration. The stars, segment, attribute and catalogue tables are
+untouched.
+
+To reset a development database and load the demo data:
+
+```bash
+docker compose down -v          # removes the containers and the volume
+docker compose up -d db
+cd backend && python -m app.seed.run
+cd backend && python -c "from app.core.db import SessionLocal; from app.services.risk import compute_all; s=SessionLocal(); compute_all(s); s.commit()"
+```
+
+`down -v` deletes data: only run it on a development machine.
+
+## D10 — Every road is treated as two-way for RG-09 (2026-12-11)
+
+The report does not give the number of lanes or a direction per segment. RG-09
+compares V85 with the recommended limit for a two-way road
+(`limite_recommandee_bidirectionnelle = 70 km/h`) and assumes every road is
+two-way, which is the conservative choice: it can only add a recommendation, not
+hide one. The assumption must be confirmed road by road, and the parameter stays
+versioned.
+
+## D11 — Right side = passenger side (drive on the right) (2026-12-11)
+
+The BCR correspondence of AR-11 names "côté conducteur" and "côté passager".
+Tunisia drives on the right, so the right side of the road is the passenger side
+and the left side is the driver side. This gives: catalogue 41 (right) -> Table 5
+line 3 (passager), 42 (left) -> line 2 (conducteur), 47/48 (right) -> line 14
+(passager), 171/172 (left) -> line 13 (conducteur). The label of the BCR result
+stays "BCR de référence du rapport (correspondance à valider)".

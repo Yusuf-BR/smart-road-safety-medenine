@@ -63,6 +63,36 @@ def test_public_routes_stay_public():
     assert {"/health", "/auth/register", "/auth/login"} <= paths
 
 
+def test_require_role_only_names_known_roles():
+    """A typo in a role name would silently lock a route: refuse it here."""
+    valid = {"admin", "responsable", "citoyen"}
+    for route in _iter_api_routes(app.routes):
+        for roles in _required_roles(route):
+            assert set(roles) <= valid, (route.path, roles)
+
+
+def test_risk_and_recommendation_routes_are_protected():
+    """The new module 4 routes must carry their documented roles."""
+    expected = {
+        "/risk/recompute": {"admin", "responsable"},
+        "/risk/segments": {"admin", "responsable"},
+        "/risk/segments/{segment_id}": {"admin", "responsable"},
+        "/recommendations": {"admin", "responsable"},
+        "/recommendations/generate": {"responsable"},
+        "/recommendations/{recommendation_id}": {"responsable"},
+        "/parameters": {"admin"},
+        "/parameters/{cle}": {"admin"},
+    }
+    found = {}
+    for route in _iter_api_routes(app.routes):
+        if route.path in expected:
+            found.setdefault(route.path, set()).update(
+                role for roles in _required_roles(route) for role in roles
+            )
+    for path, roles in expected.items():
+        assert found.get(path) == roles, (path, found.get(path))
+
+
 def test_require_role_marks_the_dependency():
     from app.core.security import require_role
 
