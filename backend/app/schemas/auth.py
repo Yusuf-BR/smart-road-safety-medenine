@@ -69,6 +69,24 @@ class UserUpdateIn(BaseModel):
     actif: bool | None = None
 
 
+class ProfileUpdateIn(BaseModel):
+    """Self-service profile update (UT-06). A password change needs the current one."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    nom: str | None = Field(default=None, min_length=2, max_length=120)
+    current_password: str | None = Field(default=None, max_length=128)
+    new_password: str | None = Field(default=None, min_length=8, max_length=128)
+
+
+class PasswordResetIn(BaseModel):
+    """Admin-assisted password reset (UT-07, no e-mail service)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    new_password: str = Field(min_length=8, max_length=128)
+
+
 class UserPage(BaseModel):
     """Paginated user list."""
 

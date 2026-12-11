@@ -19,6 +19,8 @@ LAYER_IDS = (
     "risque_collectif",
     "vitesse_v85",
     "score_risque",
+    "signalements",
+    "interventions",
 )
 
 # Versioned parameter keys of the four class bounds of each numeric layer.
@@ -41,6 +43,18 @@ LAYER_BOUND_KEYS = {
         "borne_vitesse_3",
         "borne_vitesse_4",
     ),
+    "signalements": (
+        "borne_signalements_1",
+        "borne_signalements_2",
+        "borne_signalements_3",
+        "borne_signalements_4",
+    ),
+    "interventions": (
+        "borne_interventions_1",
+        "borne_interventions_2",
+        "borne_interventions_3",
+        "borne_interventions_4",
+    ),
 }
 
 LAYER_TITLES = {
@@ -49,6 +63,8 @@ LAYER_TITLES = {
     "risque_collectif": "Risque collectif (loi et sensibilisation)",
     "vitesse_v85": "Vitesse retenue",
     "score_risque": "Indicateur d'aide à la décision",
+    "signalements": "Signalements citoyens",
+    "interventions": "Interventions",
 }
 
 LAYER_DESCRIPTIONS = {
@@ -69,6 +85,14 @@ LAYER_DESCRIPTIONS = {
         "Indicateur interne 0–100 d'aide à la décision, jamais un Star Rating "
         "ni une probabilité d'accident (CR-03)."
     ),
+    "signalements": (
+        "Nombre de signalements citoyens par segment (observations de terrain). "
+        "Un signalement ne modifie jamais les attributs iRAP (CR-14)."
+    ),
+    "interventions": (
+        "Nombre d'interventions par segment, issues de recommandations validées "
+        "(CR-11)."
+    ),
 }
 
 LAYER_MESSAGES = {
@@ -86,6 +110,14 @@ LAYER_MESSAGES = {
     "vitesse_v85": "Vitesse retenue = max(limite, V85) (CR-05).",
     "score_risque": (
         "Indicateur d'aide à la décision, non une probabilité d'accident (CR-03)."
+    ),
+    "signalements": (
+        "Signalements citoyens : observations de terrain, sans modification des "
+        "attributs iRAP (CR-14)."
+    ),
+    "interventions": (
+        "Interventions : suivi des actions issues de recommandations validées "
+        "(CR-11)."
     ),
 }
 
@@ -112,12 +144,28 @@ LAYER_LABELS = {
         "Vitesse élevée",
         "Vitesse très élevée",
     ],
+    "signalements": [
+        "1 signalement",
+        "2 signalements",
+        "3 signalements",
+        "4 à 5 signalements",
+        "plus de 5 signalements",
+    ],
+    "interventions": [
+        "1 intervention",
+        "2 interventions",
+        "3 interventions",
+        "4 interventions",
+        "plus de 4 interventions",
+    ],
 }
 
 LAYER_UNITS = {
     "densite_risque": "F&SI/km/an",
     "risque_collectif": "indice",
     "vitesse_v85": "km/h",
+    "signalements": "signalement(s)",
+    "interventions": "intervention(s)",
 }
 
 # CR-10, CR-12 and CR-03 texts exposed to the UI (Prompt 05, Part 3).
@@ -271,6 +319,8 @@ def build_layer_catalog(session: Session, params: dict) -> list[dict]:
         "risque_collectif": sources.get(attribute_source_id),
         "vitesse_v85": sources.get(segment_source_id),
         "score_risque": None,
+        "signalements": None,
+        "interventions": None,
     }
 
     items: list[dict] = []
@@ -281,6 +331,20 @@ def build_layer_catalog(session: Session, params: dict) -> list[dict]:
                 "date": None,
                 "version": FORMULA_VERSION,
                 "demo": True,
+            }
+        elif layer_id == "signalements":
+            source = {
+                "nom": "Signalements citoyens (module 3)",
+                "date": None,
+                "version": "1.0",
+                "demo": False,
+            }
+        elif layer_id == "interventions":
+            source = {
+                "nom": "Interventions (module 5)",
+                "date": None,
+                "version": "1.0",
+                "demo": False,
             }
         else:
             source = _source_payload(source_by_layer[layer_id], layer_id)

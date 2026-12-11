@@ -5,6 +5,8 @@ existing speed, classification and legend helpers. Nothing here computes a Star
 Rating: the stars are imported rows only (CR-02).
 """
 
+import csv
+import io
 import json
 
 from sqlalchemy import func, select
@@ -12,12 +14,16 @@ from sqlalchemy.orm import Session
 
 from app.models import (
     Etoiles,
+    Intervention,
+    Recommandation,
     Risque,
     Route,
     Segment,
     SegmentAttribut,
+    Signalement,
     SourceDonnee,
 )
+from app.services.csv_utils import neutralise_cell
 from app.services.legend import classify_layer
 from app.services.risk import load_parameters
 from app.services.segmentation import pk_label
@@ -121,6 +127,25 @@ def _stars_subquery():
     )
 
 
+def _report_count_subquery():
+    """Number of citizen reports per segment (CA-09 layer)."""
+    return (
+        select(Signalement.segment_id, func.count().label("nb"))
+        .group_by(Signalement.segment_id)
+        .subquery()
+    )
+
+
+def _intervention_count_subquery():
+    """Number of interventions per segment (CA-09 layer)."""
+    return (
+        select(Recommandation.segment_id, func.count(Intervention.id).label("nb"))
+        .join(Intervention, Intervention.recommandation_id == Recommandation.id)
+        .group_by(Recommandation.segment_id)
+        .subquery()
+    )
+
+
 def _layer_value(layer: str, row) -> object:
     """Raw value of the requested layer for one joined row."""
     if layer == "etoiles_occupant":
@@ -131,6 +156,12 @@ def _layer_value(layer: str, row) -> object:
         return row.risque_collectif
     if layer == "vitesse_v85":
         return retained_speed(row.vitesse_limite, row.vitesse_v85)
+    if layer == "signalements":
+        count = int(row.nb_signalements or 0)
+        return count if count > 0 else None
+    if layer == "interventions":
+        count = int(row.nb_interventions or 0)
+        return count if count > 0 else None
     return row.score  # score_risque
 
 
@@ -152,6 +183,8 @@ def list_segments(
     params = load_parameters(session)
     stars = _stars_subquery()
     latest_risk = _latest_risk_subquery()
+    report_counts = _report_count_subquery()
+    intervention_counts = _intervention_count_subquery()
 
     statement = (
         select(
@@ -171,6 +204,8 @@ def list_segments(
             SegmentAttribut.risque_collectif,
             stars.c.nombre_etoiles,
             latest_risk.c.score,
+            func.coalesce(report_counts.c.nb, 0).label("nb_signalements"),
+            func.coalesce(intervention_counts.c.nb, 0).label("nb_interventions"),
             func.ST_AsGeoJSON(Segment.geometrie).label("geojson"),
         )
         .join(Route, Route.id == Segment.route_id)
@@ -178,6 +213,10 @@ def list_segments(
         .outerjoin(SegmentAttribut, SegmentAttribut.segment_id == Segment.id)
         .outerjoin(stars, stars.c.segment_id == Segment.id)
         .outerjoin(latest_risk, latest_risk.c.segment_id == Segment.id)
+        .outerjoin(report_counts, report_counts.c.segment_id == Segment.id)
+        .outerjoin(
+            intervention_counts, intervention_counts.c.segment_id == Segment.id
+        )
         .order_by(Segment.id)
     )
     if route_code is not None:
@@ -226,6 +265,67 @@ def list_segments(
 
     paginated = features[offset : offset + limit]
     return {"type": "FeatureCollection", "features": paginated}
+
+
+def export_csv(
+    session: Session,
+    route_code: str | None = None,
+    layer: str = "score_risque",
+    classe: int | None = None,
+    bbox: tuple[float, float, float, float] | None = None,
+) -> str:
+    """The segment view as CSV (CA-11), with injection-safe cells."""
+    collection = list_segments(
+        session,
+        route_code=route_code,
+        layer=layer,
+        classe=classe,
+        bbox=bbox,
+        limit=2000,
+        offset=0,
+    )
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(
+        [
+            "ID",
+            "Route",
+            "PK début",
+            "PK fin",
+            "Longueur (m)",
+            "Vitesse limite",
+            "V85",
+            "Vitesse retenue",
+            "Segmenté à 100 m",
+            "Valeur",
+            "Classe",
+            "Classe (libellé)",
+            "Couleur",
+            "Source",
+        ]
+    )
+    for feature in collection["features"]:
+        props = feature["properties"]
+        source = props.get("source") or {}
+        writer.writerow(
+            [
+                neutralise_cell(props["id"]),
+                neutralise_cell(props["route_code"]),
+                neutralise_cell(props["pk_debut"]),
+                neutralise_cell(props["pk_fin"]),
+                neutralise_cell(props["longueur_m"]),
+                neutralise_cell(props["vitesse_limite"]),
+                neutralise_cell(props["v85"]),
+                neutralise_cell(props["vitesse_retenue"]),
+                neutralise_cell(props["segmente_100m"]),
+                neutralise_cell(props["value"]),
+                neutralise_cell(props["classe"]),
+                neutralise_cell(props["classe_label"]),
+                neutralise_cell(props["color"]),
+                neutralise_cell(source.get("nom")),
+            ]
+        )
+    return buffer.getvalue()
 
 
 def _latest_risk(session: Session, segment_id: int) -> Risque | None:

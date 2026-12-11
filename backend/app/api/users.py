@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_session
 from app.core.security import require_role
 from app.models import Utilisateur
-from app.schemas.auth import UserCreateIn, UserPage, UserPublic, UserUpdateIn
+from app.schemas.auth import PasswordResetIn, UserCreateIn, UserPage, UserPublic, UserUpdateIn
 from app.services import auth as auth_service
 
 router = APIRouter(prefix="/users", tags=["utilisateurs"])
@@ -92,3 +92,25 @@ def update_user(
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error))
     except auth_service.SelfModification as error:
         raise HTTPException(status.HTTP_409_CONFLICT, str(error))
+
+
+@router.post(
+    "/{user_id}/reset-password",
+    response_model=UserPublic,
+    summary="Réinitialiser le mot de passe d'un utilisateur",
+)
+def reset_password(
+    user_id: int,
+    payload: PasswordResetIn,
+    session: Session = Depends(get_session),
+    admin: Utilisateur = Depends(admin_only),
+) -> Utilisateur:
+    """Admin-assisted password reset (UT-07). The password is never journaled."""
+    try:
+        return auth_service.reset_password(
+            session, user_id, payload.new_password, admin.id
+        )
+    except auth_service.UserNotFound as error:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error))
+    except auth_service.InvalidInput as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))

@@ -308,6 +308,15 @@ PARAMETRES = {
     # Report module (Prompt 06). Versioned, DEMO, to validate with the supervisor.
     "distance_max_rattachement_m": "100",
     "signalements_max_par_jour": "5",
+    # CA-09 report and intervention map layers. DEMO values, to validate.
+    "borne_signalements_1": "1",
+    "borne_signalements_2": "2",
+    "borne_signalements_3": "3",
+    "borne_signalements_4": "5",
+    "borne_interventions_1": "1",
+    "borne_interventions_2": "2",
+    "borne_interventions_3": "3",
+    "borne_interventions_4": "4",
 }
 
 # Reference plan, Table 5, p. 37 of the report. Transcribed values, converted to

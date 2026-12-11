@@ -26,6 +26,7 @@ from app.models import (
     Utilisateur,
 )
 from app.models.enums import PRIORITES_INTERVENTION, STATUTS_INTERVENTION, USAGERS
+from app.services.csv_utils import neutralise_cell
 from app.services.recommandations import recommendation_cost
 from app.services.risk_score import MENTION
 
@@ -517,14 +518,6 @@ def get_avant_apres(session: Session, intervention_id: int) -> dict | None:
             "d'aide à la décision (CR-03)."
         ),
     }
-
-
-def neutralise_cell(value: object) -> str:
-    """Neutralise a CSV-injection cell by prefixing =, +, - or @ with a quote."""
-    text = "" if value is None else str(value)
-    if text and text[0] in ("=", "+", "-", "@"):
-        return "'" + text
-    return text
 
 
 def export_csv(
