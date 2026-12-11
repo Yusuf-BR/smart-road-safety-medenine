@@ -118,3 +118,97 @@ order on every run to prove there is no order dependence. Result: 111 tests in
 about 7.5 s instead of 202 s. A test that needs to check a committed seed write
 (a real multi-connection commit) would have to run outside this transaction, but
 no current test does.
+
+## D8 — Accident density cap: 10 F&SI per km per year (2026-12-11)
+
+The density factor is `min(densite_accidents_fsi_km_an / cap_densite, 1)`. Before
+choosing `cap_densite`, the seeded attributes were inspected: median 0, 90th
+percentile 10, maximum 20 F&SI per km per year. With `cap_densite = 10` the top
+decile saturates and the density factor separates the remaining segments; with
+20 the factor would stay weak for almost every segment. The value is a versioned
+DEMO parameter (`cap_densite`) and must be validated by the supervisor.
+
+## D9 — Module 4 parameters and database reset (2026-12-11)
+
+The score needed 16 new parameters (`v_bas`, `v_haut`, `cap_densite`,
+`cap_signalements`, six sub-weights, `nb_voies_defaut`,
+`limite_recommandee_bidirectionnelle`, four class bounds). They are seeded as
+version 1 DEMO parameters, so a change through the API still creates version 2
+and one `historique` row (CR-07).
+
+No structural schema change was needed: `risque` already stores `score`,
+`classe`, `detail_facteurs` (JSON), `version_formule` and the date. A recompute
+deletes the previous rows of the target segments and inserts one current row per
+segment in the same transaction, so "latest per segment" holds without a new
+constraint or migration. The stars, segment, attribute and catalogue tables are
+untouched.
+
+To reset a development database and load the demo data:
+
+```bash
+docker compose down -v          # removes the containers and the volume
+docker compose up -d db
+cd backend && python -m app.seed.run
+cd backend && python -c "from app.core.db import SessionLocal; from app.services.risk import compute_all; s=SessionLocal(); compute_all(s); s.commit()"
+```
+
+`down -v` deletes data: only run it on a development machine.
+
+## D10 — Every road is treated as two-way for RG-09 (2026-12-11)
+
+The report does not give the number of lanes or a direction per segment. RG-09
+compares V85 with the recommended limit for a two-way road
+(`limite_recommandee_bidirectionnelle = 70 km/h`) and assumes every road is
+two-way, which is the conservative choice: it can only add a recommendation, not
+hide one. The assumption must be confirmed road by road, and the parameter stays
+versioned.
+
+## D11 — Right side = passenger side (drive on the right) (2026-12-11)
+
+The BCR correspondence of AR-11 names "côté conducteur" and "côté passager".
+Tunisia drives on the right, so the right side of the road is the passenger side
+and the left side is the driver side. This gives: catalogue 41 (right) -> Table 5
+line 3 (passager), 42 (left) -> line 2 (conducteur), 47/48 (right) -> line 14
+(passager), 171/172 (left) -> line 13 (conducteur). The label of the BCR result
+stays "BCR de référence du rapport (correspondance à valider)".
+
+## D12 — Calibration of the DEMO data to the report's ranking (2026-12-11)
+
+The first DEMO seed did not match the report: RN1 scored 37.1, below RN19
+(54.5), RL941 (51.2) and the three RR routes (50.0 to 53.0). The cause was the
+attribute seed: `obstacle_lateral_lt5m` was copied from `courbe_vitesse_gt80`,
+which was itself true whenever V85 was above 80 km/h. RN1 has V85 = 75 km/h, so
+it had almost no obstacle (factor 0.02), while every other route was treated as
+one endless curve (factor 0.75).
+
+The seed is now calibrated to the report's qualitative ranking. No score
+formula, weight or threshold changed. Only the DEMO data changed (all labelled
+DEMO, CR-09):
+
+1. **Obstacles on straights.** About 30 % of the segments above 80 km/h are
+   curves, and 96 % of those curves carry a lateral obstacle. Straights carry an
+   obstacle with a per-route probability (RN1 0.85, RN19 0.70, RL941 0.45,
+   coarse routes 0.30). Most obstacle segments are therefore straights, and
+   RG-01 and RG-03 no longer have the same count.
+2. **Accidents.** One death probability per segment and per year, by route:
+   RN1 0.20, RN19 0.12, RL941 0.10, coarse routes 0.02. The three coded routes
+   of the report carry the accidents.
+3. **Tejra hotspot** (RN1 PK 467+400 to 468+400, 10 segments): 1 imported
+   occupant star, one death and one serious injury per year, lateral obstacle,
+   fast curve, pedestrian crossing of 14 m, sidewalk absent, T-junction,
+   degraded marking, `route_3_voies_illisible`. The density saturates
+   `cap_densite` and every segment is class 5 (black).
+4. **Low-risk reference stretch** (RN1 PK 472+900 to 473+300, 4 segments):
+   recently rebuilt, no obstacle, no junction, no accident, 5 imported stars.
+   It gives the demo map its green (class 1) segments, so all five classes are
+   populated.
+5. **Stars stay imported.** The forced values (1 star at Tejra, 5 stars on the
+   reference stretch) are written by swapping with segments of the same route
+   that already carry the target value. The RN1 occupant distribution is
+   therefore unchanged and `test_stars_calibration.py` still passes (CR-02).
+
+Result after recompute: RN1 51.7, RN19 51.6, RL941 45.9, RR108 45.0, RR118 43.9,
+RR117 42.9. Classes: 5 green, 102 yellow, 418 orange, 106 red, 10 black. The
+ranking is a DEMO choice aligned with the report's qualitative statements; it
+must be confirmed with the supervisor. `backend/tests/test_risk_calibration.py`
+freezes it.

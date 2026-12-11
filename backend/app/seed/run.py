@@ -30,7 +30,7 @@ from app.models import (
 )
 from app.models.enums import PERIODES, USAGERS
 from app.seed import constants as C
-from app.seed.attributs_seed import build_attributs
+from app.seed.attributs_seed import build_attributs, is_safe_stretch, is_tejra
 from app.seed.catalogue import read_catalogue
 from app.seed.reference_plan import reference_plan_rows
 from app.seed.segments_seed import build_all_segments
@@ -124,6 +124,29 @@ def seed_segments(session: Session, route_ids: dict[str, int], source_id: int) -
     return result
 
 
+def _force_stars(
+    members: list[dict], sequence: list[int], forced: dict[int, int]
+) -> list[int]:
+    """Give the forced segments their star without changing the distribution.
+
+    A forced segment that has another value is swapped with a segment of the
+    same route that already has the target value, so the counts stay identical.
+    The star is an imported DEMO value, never computed from attributes (CR-02).
+    """
+    sequence = list(sequence)
+    for index, segment in enumerate(members):
+        target = forced.get(segment["id"])
+        if target is None or sequence[index] == target:
+            continue
+        for donor, other in enumerate(members):
+            if other["id"] in forced or sequence[donor] != target:
+                continue
+            sequence[donor] = sequence[index]
+            sequence[index] = target
+            break
+    return sequence
+
+
 def seed_stars(session: Session, segments: list[dict], source_id: int) -> None:
     """Insert demo star rows per segment, usager and period (CR-02).
 
@@ -132,6 +155,18 @@ def seed_stars(session: Session, segments: list[dict], source_id: int) -> None:
     """
     rng = random.Random(STAR_SEED)
     route_codes = sorted({segment["route_code"] for segment in segments})
+    forced_stars = {
+        segment["id"]: C.TEJRA_STARS_BEFORE
+        for segment in segments
+        if is_tejra(segment)
+    }
+    forced_stars.update(
+        {
+            segment["id"]: C.SAFE_STARS_BEFORE
+            for segment in segments
+            if is_safe_stretch(segment)
+        }
+    )
     rows: list[dict] = []
 
     for usager in USAGERS:
@@ -145,6 +180,8 @@ def seed_stars(session: Session, segments: list[dict], source_id: int) -> None:
                     targets = C.GENERIC_TARGETS[usager][periode]
                 counts = counts_from_percentages(targets, len(members))
                 sequence = build_runs(counts, rng)
+                if usager == "occupant" and periode == "avant" and forced_stars:
+                    sequence = _force_stars(members, sequence, forced_stars)
                 for segment, stars in zip(members, sequence):
                     rows.append(
                         {
@@ -168,15 +205,25 @@ def seed_accidents(
     rows: list[dict] = []
 
     for segment in segments:
-        high = segment["route_code"] in C.HIGH_ACCIDENT_ROUTES
-        probability = 0.08 if high else 0.02
+        tejra = is_tejra(segment)
+        safe = is_safe_stretch(segment)
+        probability = C.DEATH_PROBABILITY.get(
+            segment["route_code"], C.DEFAULT_DEATH_PROBABILITY
+        )
         for year in C.ACCIDENT_YEARS:
-            deaths = 1 if rng.random() < probability else 0
-            serious = 0
-            if deaths:
-                serious = rng.randint(1, 2)
-            elif rng.random() < 0.05:
-                serious = 1
+            if tejra:
+                deaths = C.TEJRA_DEATH_PER_YEAR
+                serious = C.TEJRA_SERIOUS_PER_YEAR
+            elif safe:
+                deaths = 0
+                serious = 0
+            else:
+                deaths = 1 if rng.random() < probability else 0
+                serious = 0
+                if deaths:
+                    serious = rng.randint(1, 2)
+                elif rng.random() < 0.05:
+                    serious = 1
             rows.append(
                 {
                     "segment_id": segment["id"],

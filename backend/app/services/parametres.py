@@ -10,6 +10,15 @@ from sqlalchemy.orm import Session
 from app.models import Historique, Parametre
 
 
+def list_current(session: Session) -> list[Parametre]:
+    """The current (highest version) row of every parameter, ordered by key."""
+    rows = session.scalars(select(Parametre).order_by(Parametre.cle, Parametre.version))
+    current: dict[str, Parametre] = {}
+    for row in rows:
+        current[row.cle] = row
+    return [current[cle] for cle in sorted(current)]
+
+
 def get_parametre(session: Session, cle: str) -> Parametre | None:
     """Current (highest version) row for a key, or None."""
     return session.scalars(

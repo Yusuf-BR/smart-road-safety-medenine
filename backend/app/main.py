@@ -7,7 +7,14 @@ Swagger UI: http://localhost:8000/docs
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth_router, health_router, users_router
+from app.api import (
+    auth_router,
+    health_router,
+    parameters_router,
+    recommendations_router,
+    risk_router,
+    users_router,
+)
 from app.core.config import settings
 
 app = FastAPI(
@@ -32,3 +39,6 @@ app.add_middleware(
 app.include_router(health_router)
 app.include_router(auth_router)
 app.include_router(users_router)
+app.include_router(risk_router)
+app.include_router(recommendations_router)
+app.include_router(parameters_router)
