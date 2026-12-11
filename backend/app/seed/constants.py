@@ -290,6 +290,21 @@ PARAMETRES = {
     "classe_borne_2": "40",
     "classe_borne_3": "60",
     "classe_borne_4": "80",
+    # Map layer classification thresholds (Prompt 05). DEMO values, versioned
+    # through the same mechanism so a change writes a history row (CR-07).
+    # Each numeric layer gets four boundaries, giving the five CR-04 colours.
+    "borne_densite_1": "1",
+    "borne_densite_2": "3",
+    "borne_densite_3": "6",
+    "borne_densite_4": "10",
+    "borne_collectif_1": "0.25",
+    "borne_collectif_2": "0.45",
+    "borne_collectif_3": "0.65",
+    "borne_collectif_4": "0.85",
+    "borne_vitesse_1": "50",
+    "borne_vitesse_2": "70",
+    "borne_vitesse_3": "90",
+    "borne_vitesse_4": "110",
 }
 
 # Reference plan, Table 5, p. 37 of the report. Transcribed values, converted to
