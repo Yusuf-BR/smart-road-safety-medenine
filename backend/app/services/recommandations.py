@@ -211,6 +211,25 @@ def _serialize(
     }
 
 
+def recommendation_cost(session: Session, recommendation: Recommandation) -> float | None:
+    """Indicative cost of a recommendation's countermeasure (AR-10).
+
+    Reused by the intervention module so the default cost is computed exactly as
+    the recommendation list shows it. Null when there is no countermeasure, no
+    price, or no segment.
+    """
+    if recommendation.contre_mesure_id is None:
+        return None
+    contre_mesure = session.get(ContreMesure, recommendation.contre_mesure_id)
+    segment = session.get(Segment, recommendation.segment_id)
+    if contre_mesure is None or segment is None:
+        return None
+    params = load_parameters(session)
+    nb_voies = int(float(params["nb_voies_defaut"]))
+    price = float(contre_mesure.cout_ttc) if contre_mesure.cout_ttc is not None else None
+    return estimate_cost(segment.longueur, contre_mesure.unite, price, nb_voies)
+
+
 def list_recommendations(
     session: Session,
     route_code: str | None = None,

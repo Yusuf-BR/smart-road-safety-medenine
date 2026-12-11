@@ -27,6 +27,8 @@ STATUTS_RECOMMANDATION = ("proposee", "validee", "rejetee")
 
 STATUTS_INTERVENTION = ("a_planifier", "planifiee", "en_cours", "terminee")
 
+PRIORITES_INTERVENTION = ("haute", "moyenne", "basse")
+
 
 def sql_in(values: tuple[str, ...]) -> str:
     """Build a SQL `IN (...)` list for a CHECK constraint."""

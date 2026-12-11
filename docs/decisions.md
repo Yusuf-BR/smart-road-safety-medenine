@@ -278,3 +278,47 @@ responsable or an admin, and the response carries
 report returns 429. `responsable` and `admin` are exempt. The service exposes a
 module-level `utcnow()` so tests freeze the clock and check the day boundary.
 `backend/tests/test_report_rate_limit.py`.
+
+## D20 — Intervention model and status workflow (2026-12-11)
+
+An intervention exists only to carry out a validated recommendation (CR-11).
+`priorite` is a three-level value (`haute`, `moyenne`, `basse`) defaulting from the
+segment's risk class (classes 4–5 → haute, class 3 → moyenne, otherwise basse).
+`cout_estime` defaults to the recommendation's indicative cost and is nullable
+when no price exists; `score_avant` is the current score snapshot. Statuses move
+strictly `a_planifier → planifiee → en_cours → terminee`; reaching `terminee` sets
+`date_cloture` and returns `recodification_recommandee: true`, and never changes
+a star or an iRAP attribute (CR-02). At most one non-finished intervention exists
+per recommendation, enforced by the service and a partial unique index.
+`backend/tests/test_interventions_create.py`, `test_interventions_workflow.py`.
+
+## D21 — Dashboard indicators and filters (2026-12-11)
+
+`GET /dashboard/kpis` computes every indicator in SQL and returns the five
+classes/colours from the classification service, all seven report categories and
+all four intervention statuses, with zero counts included (CR-04). The `statut`
+filter is a union: it is applied to reports when the value is a report status and
+to interventions when it is an intervention status; `en_cours` applies to both.
+`route` applies to both datasets, `responsable_id` only to interventions, and the
+period to both reports and interventions. Segments are reference data and are
+filtered by route only. The TB-06 stars share is read-only and length-weighted,
+per route and per period (CR-02). Every dataset source is returned (CR-09).
+`backend/tests/test_dashboard_kpis.py`, `test_kpi_stars_share.py`,
+`test_dashboard_charts.py`.
+
+## D22 — Demo activity is a separate, idempotent seed (2026-12-11)
+
+`python -m app.seed.demo_activity` creates about 15 reports from three DEMO
+citizens (five per citizen, within the daily limit), computes the scores,
+validates eight recommendations with the DEMO responsable, and creates eight
+interventions covering the four statuses, all through the real services. It is
+not part of the base seed, so pytest keeps a clean database. It is idempotent via
+a `historique` marker (`demo_activity/v1`); the DEMO accounts and that marker are
+the provenance label (CR-09). `backend/tests/test_demo_activity.py`.
+
+## D23 — CSV export is injection-safe (2026-12-11)
+
+The optional `GET /interventions/export.csv` uses the same filters as the
+tracking table and prefixes any cell starting with `=`, `+`, `-` or `@` with a
+single quote, so a spreadsheet never evaluates it. The file is served as
+`text/csv` with an attachment disposition. `backend/tests/test_interventions_export.py`.

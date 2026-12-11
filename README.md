@@ -149,3 +149,21 @@ accepts any authenticated role; the import is admin only.
 
 The map UI is intentionally left to the frontend developer: every legend colour,
 legend text, usage message and source label comes from these endpoints.
+
+## Interventions, dashboard and demo activity (Prompt 07)
+
+`GET/POST/PATCH /interventions`, the history and before/after endpoints, the CSV
+export and `GET /dashboard/kpis` are documented with locks in Swagger. Creating,
+editing and closing an intervention require a `responsable`; reading is open to
+`admin` and `responsable`.
+
+After the base seed and a recompute, fill a demonstration activity (about 15
+reports, validated recommendations and 8 interventions covering the four
+statuses) with:
+
+```bash
+docker compose exec -T api python -m app.seed.demo_activity
+```
+
+It runs through the real services, is idempotent, and is kept out of the base
+seed so pytest stays clean.

@@ -70,3 +70,13 @@ upload, so the tests read the stored file and assert the GPS block is gone and
 the stored name is a random UUID, never the uploaded filename. `conftest.py`
 points `UPLOAD_DIR` at a temporary directory, so the suite never writes into the
 repository and no photo needs an external fixture.
+
+## Interventions and dashboard helpers (Prompt 07)
+
+`tests/intervention_helpers.py` prepares a computed, validated recommendation
+(`prepare_validated_recommendations`), creates an intervention and advances it
+through statuses (`advance`). `test_demo_activity.py` runs the manual demo seed
+inside the test transaction and checks idempotency and DEMO labelling. The
+dashboard tests compare every indicator to a direct SQL count, and
+`test_dashboard_charts.py` checks the five official classes, seven categories and
+four statuses with zero counts included.
