@@ -3,11 +3,11 @@
 import csv
 import io
 
-from fastapi.testclient import TestClient
-
 from app.main import app
 from app.models import Recommandation
 from app.services.interventions import neutralise_cell
+from fastapi.testclient import TestClient
+
 from tests.intervention_helpers import (
     create_intervention,
     prepare_validated_recommendations,

@@ -101,7 +101,7 @@ def get_current_user(
         payload = decode_token(credentials.credentials)
         user_id = int(payload["sub"])
     except (TokenError, ValueError):
-        raise CREDENTIALS_EXCEPTION
+        raise CREDENTIALS_EXCEPTION from None
     user = session.get(Utilisateur, user_id)
     if user is None or not user.actif:
         raise CREDENTIALS_EXCEPTION

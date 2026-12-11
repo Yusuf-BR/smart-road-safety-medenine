@@ -1,10 +1,9 @@
 """CR-07: parameters are versioned through the API, weights stay consistent."""
 
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-
 from app.main import app
 from app.models import Historique, Parametre
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
 
 
 def test_roles_on_parameters(seeded, client_as):

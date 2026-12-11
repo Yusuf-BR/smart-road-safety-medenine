@@ -59,7 +59,7 @@ def list_segments(
     try:
         bounding_box = segments_service.parse_bbox(bbox) if bbox else None
     except ValueError as error:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
     return segments_service.list_segments(
         session,
         route_code=route,
@@ -89,7 +89,7 @@ def export_segments_csv(
     try:
         bounding_box = segments_service.parse_bbox(bbox) if bbox else None
     except ValueError as error:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
     csv_text = segments_service.export_csv(
         session,
         route_code=route,

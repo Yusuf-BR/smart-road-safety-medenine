@@ -1,9 +1,8 @@
 """GET /reports/categories and /reports/notice: seven categories and notice."""
 
-from fastapi.testclient import TestClient
-
 from app.main import app
 from app.services.report_categories import CATEGORY_KEYS
+from fastapi.testclient import TestClient
 
 EXPECTED_KEYS = [
     "nids_de_poule",

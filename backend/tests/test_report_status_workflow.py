@@ -1,8 +1,8 @@
 """Report status workflow: legal transitions, roles and rejection motif (SC-05/06)."""
 
+from app.main import app
 from fastapi.testclient import TestClient
 
-from app.main import app
 from tests.report_helpers import post_report, segment_midpoint
 
 

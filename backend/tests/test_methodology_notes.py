@@ -1,9 +1,8 @@
 """GET /meta/methodology: CR-10 banner, CR-12 note, CR-03 mention (Prompt 05)."""
 
-from fastapi.testclient import TestClient
-
 from app.main import app
 from app.services.risk_score import MENTION
+from fastapi.testclient import TestClient
 
 
 def test_requires_a_token(seeded):

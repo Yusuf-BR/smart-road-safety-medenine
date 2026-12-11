@@ -1,10 +1,9 @@
 """User administration: create, list, update, journal (UT-05, UT-08)."""
 
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
 from app.main import app
 from app.models import Historique, Utilisateur
+from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 
 def _create_body(email: str = "agent@example.tn", role: str = "responsable") -> dict:

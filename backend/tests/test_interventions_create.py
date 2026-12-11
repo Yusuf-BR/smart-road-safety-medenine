@@ -1,13 +1,13 @@
 """POST /interventions: validation, defaults, roles and the active guard."""
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
 from app.main import app
 from app.models import Risque
 from app.services.recommandations import recommendation_cost
 from app.services.recommandations import update_status as change_recommandation
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+
 from tests.intervention_helpers import (
     advance,
     create_intervention,

@@ -1,8 +1,8 @@
 """A validated report feeds the score without a full recompute (SC-11, CR-14)."""
 
+from app.models import Segment
 from sqlalchemy import select
 
-from app.models import Segment
 from tests.report_helpers import post_report, segment_midpoint
 
 

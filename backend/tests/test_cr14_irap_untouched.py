@@ -6,6 +6,7 @@ from pathlib import Path
 import app
 from app.models import Etoiles, Segment, SegmentAttribut
 from sqlalchemy import select
+
 from tests.report_helpers import make_jpeg, post_report, segment_midpoint
 
 APP_DIR = Path(app.__file__).parent

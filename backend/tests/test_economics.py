@@ -3,7 +3,6 @@
 from decimal import Decimal
 
 import pytest
-
 from app.seed import constants as C
 from app.services.economics import annuity_factor, bcr
 from app.services.recommendation_rules import is_qualified

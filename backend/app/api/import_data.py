@@ -44,9 +44,9 @@ def import_segments(
             utilisateur_id=user.id,
         )
     except import_service.TooLarge as error:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, str(error))
+        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, str(error)) from error
     except import_service.InvalidImport as error:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
     session.commit()
     return result
 
@@ -77,8 +77,8 @@ def import_segment_attributes(
             utilisateur_id=user.id,
         )
     except attribute_service.TooLarge as error:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, str(error))
+        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, str(error)) from error
     except attribute_service.InvalidImport as error:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
     session.commit()
     return result

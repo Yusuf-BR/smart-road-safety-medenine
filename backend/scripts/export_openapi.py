@@ -25,7 +25,7 @@ os.environ.setdefault("DEMO_ADMIN_PASSWORD", "openapi-admin")
 os.environ.setdefault("DEMO_RESPONSABLE_PASSWORD", "openapi-responsable")
 os.environ.setdefault("DEMO_CITOYEN_PASSWORD", "openapi-citoyen")
 
-from app.main import app  # noqa: E402
+from app.main import app
 
 
 def main() -> None:

@@ -30,7 +30,7 @@ def haversine_m(a: Point, b: Point) -> float:
 def cumulative_distances(points: list[Point]) -> list[float]:
     """Distance from the start of the polyline to each vertex, in metres."""
     cumulative = [0.0]
-    for previous, current in zip(points, points[1:]):
+    for previous, current in zip(points, points[1:], strict=False):
         cumulative.append(cumulative[-1] + haversine_m(previous, current))
     return cumulative
 
@@ -60,7 +60,7 @@ def slice_polyline(points: list[Point], start_m: float, end_m: float) -> list[Po
     """Part of the polyline between two distances, keeping intermediate vertices."""
     cumulative = cumulative_distances(points)
     result: list[Point] = [point_at_distance(points, cumulative, start_m)]
-    for vertex, distance in zip(points, cumulative):
+    for vertex, distance in zip(points, cumulative, strict=False):
         if start_m < distance < end_m:
             if haversine_m(result[-1], vertex) > 0.001:
                 result.append(vertex)

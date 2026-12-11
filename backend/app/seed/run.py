@@ -10,12 +10,11 @@ it twice gives the same row counts. All generated data is labelled DEMO through
 """
 
 import random
-from decimal import Decimal
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.db import Base, SessionLocal, engine
+from app.core.db import Base, SessionLocal
 from app.models import (
     AccidentAgrege,
     ContreMesure,
@@ -47,10 +46,7 @@ def seed_sources(session: Session) -> dict[str, int]:
     """Insert the source_donnee rows and return {name: id}."""
     upsert(session, SourceDonnee, C.SOURCES, ["nom", "version"])
     session.flush()
-    return {
-        nom: source_id
-        for nom, source_id in session.execute(select(SourceDonnee.nom, SourceDonnee.id))
-    }
+    return {nom: source_id for nom, source_id in session.execute(select(SourceDonnee.nom, SourceDonnee.id))}
 
 
 def seed_parametres(session: Session) -> None:
@@ -67,9 +63,7 @@ def seed_routes(session: Session, source_id: int) -> dict[str, int]:
     rows = [{**route, "source_id": source_id} for route in C.ROUTES]
     upsert(session, Route, rows, ["code"])
     session.flush()
-    return {
-        code: route_id for code, route_id in session.execute(select(Route.code, Route.id))
-    }
+    return {code: route_id for code, route_id in session.execute(select(Route.code, Route.id))}
 
 
 def seed_catalogue(session: Session, source_id: int) -> None:
@@ -182,7 +176,7 @@ def seed_stars(session: Session, segments: list[dict], source_id: int) -> None:
                 sequence = build_runs(counts, rng)
                 if usager == "occupant" and periode == "avant" and forced_stars:
                     sequence = _force_stars(members, sequence, forced_stars)
-                for segment, stars in zip(members, sequence):
+                for segment, stars in zip(members, sequence, strict=False):
                     rows.append(
                         {
                             "segment_id": segment["id"],

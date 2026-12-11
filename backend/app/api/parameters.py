@@ -66,7 +66,7 @@ def patch_parameter(
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_ENTITY,
                 "La valeur d'un poids doit être un nombre.",
-            )
+            ) from None
         if abs(total - 100) > 1e-9:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_ENTITY,

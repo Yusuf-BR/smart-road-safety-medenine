@@ -1,7 +1,6 @@
 """TB-06: length-weighted share of km at 3 stars or more (read-only, CR-02)."""
 
 import pytest
-
 from app.services.dashboard import weighted_share_3plus
 
 

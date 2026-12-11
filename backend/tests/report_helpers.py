@@ -5,15 +5,14 @@
 helpers build images with Pillow.
 """
 
+import math
 from datetime import datetime
 from io import BytesIO
-import math
-
-from PIL import Image
-from sqlalchemy import text
 
 from app.services import reports as reports_service
 from app.services.parametres import set_parametre
+from PIL import Image
+from sqlalchemy import text
 
 
 def post_report(

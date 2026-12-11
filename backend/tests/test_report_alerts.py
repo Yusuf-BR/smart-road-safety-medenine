@@ -1,11 +1,11 @@
 """Validated reports create exactly one alert; resolution closes it (SC-11)."""
 
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-
 from app.main import app
 from app.models import AlerteSegment
 from app.services.report_categories import get_family
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+
 from tests.report_helpers import post_report, segment_midpoint
 
 

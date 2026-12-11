@@ -1,7 +1,6 @@
 """Each factor at its boundaries and every missing case (module 4)."""
 
 import pytest
-
 from app.seed import constants as C
 from app.services.risk_factors import (
     accident_density_factor,

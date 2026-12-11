@@ -1,8 +1,6 @@
 """Seed checks: idempotency, source labels, row counts (CR-09)."""
 
 import pytest
-from sqlalchemy import func, select
-
 from app.models import (
     AccidentAgrege,
     ContreMesure,
@@ -14,6 +12,7 @@ from app.models import (
     SourceDonnee,
 )
 from app.seed.run import run_seed
+from sqlalchemy import func, select
 
 # Every imported table must point at a source_donnee row (CR-09).
 IMPORTED_MODELS = {

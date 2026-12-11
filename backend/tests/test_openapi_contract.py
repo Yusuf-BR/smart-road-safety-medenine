@@ -9,7 +9,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from app.main import app
 
 ROOT = Path(__file__).resolve().parents[2]

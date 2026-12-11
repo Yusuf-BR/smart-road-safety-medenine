@@ -3,10 +3,9 @@
 import csv
 import io
 
-from fastapi.testclient import TestClient
-
 from app.main import app
 from app.services.csv_utils import neutralise_cell
+from fastapi.testclient import TestClient
 
 
 def test_requires_a_token(seeded):

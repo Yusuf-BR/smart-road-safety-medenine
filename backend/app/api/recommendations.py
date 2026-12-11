@@ -84,13 +84,13 @@ def patch_recommendation(
         )
         session.commit()
     except service.NotResponsable as error:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, str(error))
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(error)) from error
     except service.RecommendationNotFound as error:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error))
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
     except service.InvalidTransition as error:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(error))
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
     except service.MissingMotif as error:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
     return {
         "id": recommendation.id,
         "statut": recommendation.statut,

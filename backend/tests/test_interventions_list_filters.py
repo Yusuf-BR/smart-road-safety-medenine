@@ -1,8 +1,8 @@
 """Intervention tracking table: joined fields, filters and pagination (TB-02, TB-08)."""
 
+from app.main import app
 from fastapi.testclient import TestClient
 
-from app.main import app
 from tests.intervention_helpers import (
     advance,
     create_intervention,

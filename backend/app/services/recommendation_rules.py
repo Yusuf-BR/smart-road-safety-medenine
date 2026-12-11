@@ -204,7 +204,7 @@ def reference_bcr(id_irap: int | None, plan_bcr_by_rang: dict[int, int]) -> int 
     return plan_bcr_by_rang.get(rang)
 
 
-def is_qualified(bcr_value: int | float | None, params: dict) -> bool:
+def is_qualified(bcr_value: float | None, params: dict) -> bool:
     """True when the BCR is strictly above the seeded threshold (2)."""
     if bcr_value is None:
         return False

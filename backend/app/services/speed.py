@@ -6,12 +6,10 @@ retained speed and the score redistributes the speed weight.
 """
 
 
-def retained_speed(limit: int | float | None, v85: int | float | None) -> int | None:
+def retained_speed(limit: float | None, v85: float | None) -> int | None:
     """max(limit, V85) as an integer, or None when both inputs are missing."""
-    if limit is None and v85 is None:
-        return None
     if limit is None:
-        return int(round(v85))  # type: ignore[arg-type]
+        return None if v85 is None else round(v85)
     if v85 is None:
-        return int(round(limit))
-    return int(round(max(limit, v85)))
+        return round(limit)
+    return round(max(limit, v85))

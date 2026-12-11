@@ -2,9 +2,9 @@
 
 import hashlib
 
+from app.models import Etoiles
 from sqlalchemy import select
 
-from app.models import Etoiles
 from tests.intervention_helpers import (
     advance,
     create_intervention,

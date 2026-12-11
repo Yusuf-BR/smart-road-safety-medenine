@@ -204,6 +204,7 @@ def get_report_photo(
     if result is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Photo introuvable")
     report, data = result
+    assert report.photo_path is not None
     return Response(
         content=data,
         media_type=photos.media_type(report.photo_path),

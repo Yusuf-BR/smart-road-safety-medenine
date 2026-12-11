@@ -63,7 +63,7 @@ def _factor(
     key: str,
     libelle: str,
     nominal: float,
-    raw: float | int | None,
+    raw: float | None,
     normalised: float | None,
 ) -> dict:
     """Build one factor entry; the effective weight is filled in later."""

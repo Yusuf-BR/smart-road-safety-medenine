@@ -1,9 +1,8 @@
 """GET /layers: five legends, distinct risk layers, stored-score classes (Prompt 05)."""
 
-from fastapi.testclient import TestClient
-
 from app.main import app
 from app.services.classification import CLASSES
+from fastapi.testclient import TestClient
 
 EXPECTED_LAYERS = {
     "etoiles_occupant",

@@ -14,7 +14,8 @@ import json
 from datetime import date
 
 from shapely import wkt as shapely_wkt
-from shapely.geometry import LineString, shape as shapely_shape
+from shapely.geometry import LineString
+from shapely.geometry import shape as shapely_shape
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -52,7 +53,7 @@ def _ewkt(coords: list[tuple[float, float]]) -> str:
 def _length_m(coords: list[tuple[float, float]]) -> float:
     return sum(
         haversine_m(previous, current)
-        for previous, current in zip(coords, coords[1:])
+        for previous, current in zip(coords, coords[1:], strict=False)
     )
 
 
@@ -132,7 +133,7 @@ def _geometry_from_entry(entry: dict) -> LineString:
                 raise ValueError("coordonnées de début/fin invalides.") from error
             geometry = LineString([(lon_debut, lat_debut), (lon_fin, lat_fin)])
 
-    if geometry.geom_type != "LineString":
+    if not isinstance(geometry, LineString):
         raise ValueError("la géométrie doit être une LineString.")
     if not geometry.is_valid:
         raise ValueError("la géométrie est invalide.")
@@ -176,7 +177,7 @@ def _validate_entry(entry: dict, route_ids: dict[str, int]) -> dict:
             raise ValueError("v85 doit être positive.")
 
     geometry = _geometry_from_entry(entry)
-    coords = list(geometry.coords)
+    coords = [(float(lon), float(lat)) for lon, lat in geometry.coords]
     length = _length_m(coords)
     # CR-01: a segment is 100 m only when its measured length is 98–102 m.
     segmente_100m = 98.0 <= length <= 102.0

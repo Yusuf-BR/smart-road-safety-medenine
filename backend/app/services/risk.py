@@ -125,7 +125,7 @@ def compute_all(
     if segment_ids:
         session.execute(delete(Risque).where(Risque.segment_id.in_(segment_ids)))
 
-    class_counts = {key: 0 for key in ("vert", "jaune", "orange", "rouge", "noir")}
+    class_counts = dict.fromkeys(("vert", "jaune", "orange", "rouge", "noir"), 0)
     incomplete = 0
     for segment, _route_code, attribut, stars_value, report_count in rows:
         inputs = _inputs_from_row(segment, attribut, stars_value, report_count)
