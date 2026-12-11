@@ -41,9 +41,18 @@ gives 401.
 
 - Tests always run on `TEST_DATABASE_URL` (default: the compose database on
   port 5433), never on the application database.
-- Tables are truncated before each test.
-- The `seeded` fixture applies the full seed, including the three DEMO accounts
-  (`admin@demo.tn`, `responsable@demo.tn`, `citoyen@demo.tn`).
+- The schema is created and the seed is applied once per session, then each
+  test runs in one transaction that is rolled back at the end (D7). A test cannot
+  leave rows behind for the next test.
+- The API uses the same transaction: the `get_session` dependency is overridden
+  in `conftest.py`. An endpoint write is rolled back with the test.
+- The `seeded` fixture hands over the session with the full seed, including the
+  three DEMO accounts (`admin@demo.tn`, `responsable@demo.tn`,
+  `citoyen@demo.tn`).
+- No test needs a clean database of its own: all tests see the seed and only the
+  seed at the start.
+- `pytest-randomly` shuffles the order of tests on every run and prints the seed
+  used. Repeat a run with `pytest -p randomly --randomly-seed=<seed>`.
 - `conftest.py` sets `BCRYPT_ROUNDS=4` before any app import (D6). Production
   hashes at 12. `test_bcrypt_default_cost.py` keeps both values in place.
 - No `.env` is needed: fake secrets and passwords are set in `conftest.py`.
