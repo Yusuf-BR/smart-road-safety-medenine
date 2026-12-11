@@ -10,9 +10,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import (
     auth_router,
     health_router,
+    import_router,
     parameters_router,
     recommendations_router,
     risk_router,
+    segments_router,
     users_router,
 )
 from app.core.config import settings
@@ -42,3 +44,5 @@ app.include_router(users_router)
 app.include_router(risk_router)
 app.include_router(recommendations_router)
 app.include_router(parameters_router)
+app.include_router(segments_router)
+app.include_router(import_router)
