@@ -1,0 +1,5959 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Smart Road Safety Médenine",
+    "description": "Plateforme d'aide à la décision pour la sécurité routière dans le gouvernorat de Médenine. Elle couvre uniquement le volet infrastructure du Système Sûr (CR-10). Les Star Ratings proviennent exclusivement des imports iRAP/VIDA (CR-02).",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "système"
+        ],
+        "summary": "État de l'API et de la base",
+        "description": "Return API status and a simple database connectivity check.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Créer un compte citoyen",
+        "description": "Public registration. The account is always a `citoyen`.",
+        "operationId": "register_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Se connecter",
+        "description": "Return a Bearer token. Unknown email and wrong password give the same error.",
+        "operationId": "login_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Compte courant",
+        "description": "Return the authenticated user.",
+        "operationId": "me_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Mettre à jour son profil",
+        "description": "Change the name and/or password of the authenticated user (UT-06).\n\nA password change needs the current password. Role and e-mail are not\neditable here.",
+        "operationId": "update_me_auth_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": [
+          "utilisateurs"
+        ],
+        "summary": "Lister les utilisateurs",
+        "description": "Paginated list with optional `role` and `actif` filters.",
+        "operationId": "list_users_users_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(admin|responsable|citoyen)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "name": "actif",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actif"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "utilisateurs"
+        ],
+        "summary": "Créer un utilisateur",
+        "description": "Create an account with any role.",
+        "operationId": "create_user_users_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{user_id}": {
+      "patch": {
+        "tags": [
+          "utilisateurs"
+        ],
+        "summary": "Modifier un utilisateur",
+        "description": "Change `role` and/or `actif`. Self demotion and self deactivation give 409.",
+        "operationId": "update_user_users__user_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{user_id}/reset-password": {
+      "post": {
+        "tags": [
+          "utilisateurs"
+        ],
+        "summary": "Réinitialiser le mot de passe d'un utilisateur",
+        "description": "Admin-assisted password reset (UT-07). The password is never journaled.",
+        "operationId": "reset_password_users__user_id__reset_password_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPublic"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risk/recompute": {
+      "post": {
+        "tags": [
+          "risque"
+        ],
+        "summary": "Recalculer l'indicateur d'aide à la décision",
+        "description": "Recompute all segments (or one route) and store one current row each.",
+        "operationId": "recompute_risk_recompute_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "route",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Code de route, par exemple RN1",
+              "title": "Route"
+            },
+            "description": "Code de route, par exemple RN1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecomputeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risk/segments": {
+      "get": {
+        "tags": [
+          "risque"
+        ],
+        "summary": "Lister les scores par segment",
+        "description": "Paginated risks, sorted by score descending.",
+        "operationId": "list_risks_risk_segments_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "route",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "name": "classe",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(vert|jaune|orange|rouge|noir)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Classe"
+            }
+          },
+          {
+            "name": "donnees_incompletes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Donnees Incompletes"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskPageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risk/segments/{segment_id}": {
+      "get": {
+        "tags": [
+          "risque"
+        ],
+        "summary": "Explication complète du score d'un segment",
+        "description": "Every factor, its weight, its value and its contribution (AR-09).",
+        "operationId": "risk_detail_risk_segments__segment_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "segment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Segment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommendations/generate": {
+      "post": {
+        "tags": [
+          "recommandations"
+        ],
+        "summary": "Générer les recommandations à partir des règles",
+        "description": "Run RG-01..RG-12 on computed segments. Never creates a validated row.",
+        "operationId": "generate_recommendations_generate_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationGenerateOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/recommendations": {
+      "get": {
+        "tags": [
+          "recommandations"
+        ],
+        "summary": "Lister les recommandations",
+        "description": "Filtered list. `sort=priorite` orders by score then BCR, both descending.",
+        "operationId": "list_recommendations_recommendations_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "route",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(proposee|validee|rejetee)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Statut"
+            }
+          },
+          {
+            "name": "regle",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^RG-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Regle"
+            }
+          },
+          {
+            "name": "segment_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Segment Id"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^priorite$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationPageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recommendations/{recommendation_id}": {
+      "patch": {
+        "tags": [
+          "recommandations"
+        ],
+        "summary": "Valider ou rejeter une recommandation",
+        "description": "Human validation only (CR-11). A rejection needs a motif.",
+        "operationId": "patch_recommendation_recommendations__recommendation_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "recommendation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Recommendation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationPatchIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationStatusOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/parameters": {
+      "get": {
+        "tags": [
+          "paramètres"
+        ],
+        "summary": "Lister les paramètres",
+        "description": "Current value and version of every parameter.",
+        "operationId": "list_parameters_parameters_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParameterListOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/parameters/{cle}": {
+      "patch": {
+        "tags": [
+          "paramètres"
+        ],
+        "summary": "Créer une nouvelle version d'un paramètre",
+        "description": "Append a new version + one history row. Weights must still sum to 100.",
+        "operationId": "patch_parameter_parameters__cle__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cle",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cle"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParameterPatchIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParameterPatchOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/routes": {
+      "get": {
+        "tags": [
+          "segments"
+        ],
+        "summary": "Lister les axes routiers",
+        "description": "The six axes with itinerary count, length, segment count and source.",
+        "operationId": "list_routes_routes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutePage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/segments": {
+      "get": {
+        "tags": [
+          "segments"
+        ],
+        "summary": "Segments en GeoJSON pour une couche",
+        "description": "A GeoJSON FeatureCollection, filtered and paginated (one SQL query).",
+        "operationId": "list_segments_segments_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "route",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "name": "layer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Couche affichée",
+              "default": "score_risque",
+              "title": "Layer"
+            },
+            "description": "Couche affichée"
+          },
+          {
+            "name": "classe",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 5,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Classe"
+            }
+          },
+          {
+            "name": "bbox",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "minx,miny,maxx,maxy",
+              "title": "Bbox"
+            },
+            "description": "minx,miny,maxx,maxy"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2000,
+              "minimum": 1,
+              "default": 2000,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SegmentCollection"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/segments/export.csv": {
+      "get": {
+        "tags": [
+          "segments"
+        ],
+        "summary": "Exporter la vue des segments en CSV",
+        "description": "The current segment view as CSV (CA-11), with injection-safe cells.",
+        "operationId": "export_segments_csv_segments_export_csv_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "route",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "name": "layer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Couche affichée",
+              "default": "score_risque",
+              "title": "Layer"
+            },
+            "description": "Couche affichée"
+          },
+          {
+            "name": "classe",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 5,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Classe"
+            }
+          },
+          {
+            "name": "bbox",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "minx,miny,maxx,maxy",
+              "title": "Bbox"
+            },
+            "description": "minx,miny,maxx,maxy"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/segments/{segment_id}": {
+      "get": {
+        "tags": [
+          "segments"
+        ],
+        "summary": "Fiche d'un segment",
+        "description": "Segment sheet. Citizens get the score class and colour only, no number.",
+        "operationId": "get_segment_segments__segment_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "segment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Segment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SegmentDetailOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/layers": {
+      "get": {
+        "tags": [
+          "segments"
+        ],
+        "summary": "Couches, légendes et messages d'usage",
+        "description": "The seven map layers with their legend and usage message (CR-04, CR-06).",
+        "operationId": "list_layers_layers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayerPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/meta/methodology": {
+      "get": {
+        "tags": [
+          "segments"
+        ],
+        "summary": "Textes méthodologiques de l'interface",
+        "description": "Banner (CR-10), under-reporting note (CR-12) and mention (CR-03).",
+        "operationId": "methodology_meta_methodology_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodologyOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/import/segments": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "summary": "Importer des segments (CSV ou GeoJSON)",
+        "description": "Validate each row, upsert valid segments, journal the import (CR-09).\n\nStars and `segment_attribut` are never touched (CR-02, CR-14).",
+        "operationId": "import_segments_import_segments_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_segments_import_segments_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/import/segment-attributes": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "summary": "Importer des attributs de segments (CSV ou GeoJSON)",
+        "description": "Update `segment_attribut` only; stars and segment speeds are untouched.",
+        "operationId": "import_segment_attributes_import_segment_attributes_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_segment_attributes_import_segment_attributes_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/reports/categories": {
+      "get": {
+        "tags": [
+          "signalements"
+        ],
+        "summary": "Catégories de signalement et familles iRAP",
+        "description": "The seven categories, their French label, iRAP family and example ids.",
+        "operationId": "list_categories_reports_categories_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCategoryPage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/reports/notice": {
+      "get": {
+        "tags": [
+          "signalements"
+        ],
+        "summary": "Notice de confidentialité",
+        "description": "Consent, photo warning, Tunisian law n° 2004-63 and minimal data.",
+        "operationId": "privacy_notice_reports_notice_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportNoticeOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/reports": {
+      "post": {
+        "tags": [
+          "signalements"
+        ],
+        "summary": "Créer un signalement citoyen",
+        "description": "Attach the point to the nearest segment, detect duplicates, store a photo.",
+        "operationId": "create_report_reports_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_report_reports_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "signalements"
+        ],
+        "summary": "Lister tous les signalements",
+        "description": "All reports with filters, responsable only.",
+        "operationId": "list_reports_reports_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(en_attente|valide|rejete|en_cours|resolu)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Statut"
+            }
+          },
+          {
+            "name": "route",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "name": "categorie",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(nids_de_poule|signalisation|obstacles|danger_pieton|eclairage|intersection|autre_danger)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Categorie"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/mine": {
+      "get": {
+        "tags": [
+          "signalements"
+        ],
+        "summary": "Mes signalements",
+        "description": "The reports of the current user, paginated, optionally filtered by status.",
+        "operationId": "my_reports_reports_mine_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(en_attente|valide|rejete|en_cours|resolu)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Statut"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/{report_id}": {
+      "get": {
+        "tags": [
+          "signalements"
+        ],
+        "summary": "Détail d'un signalement",
+        "description": "Owner, responsable or admin only; anyone else gets 404 (no enumeration).",
+        "operationId": "get_report_reports__report_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/{report_id}/photo": {
+      "get": {
+        "tags": [
+          "signalements"
+        ],
+        "summary": "Photo d'un signalement",
+        "description": "Stream the stored photo. Owner, responsable and admin only; 404 otherwise.",
+        "operationId": "get_report_photo_reports__report_id__photo_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "signalements"
+        ],
+        "summary": "Supprimer la photo d'un signalement",
+        "description": "Delete the file and clear the path, keeping the report (personal data).",
+        "operationId": "delete_photo_reports__report_id__photo_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoDeleteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/{report_id}/status": {
+      "patch": {
+        "tags": [
+          "signalements"
+        ],
+        "summary": "Valider ou rejeter un signalement",
+        "description": "Human validation only (CR-11). A rejection needs a motif.",
+        "operationId": "patch_status_reports__report_id__status_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportStatusIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/alerts": {
+      "get": {
+        "tags": [
+          "signalements"
+        ],
+        "summary": "Lister les alertes de segments",
+        "description": "Alerts raised by validated reports, admin and responsable.",
+        "operationId": "list_alerts_alerts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "route",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(active|traitee)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Statut"
+            }
+          },
+          {
+            "name": "segment_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Segment Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/interventions/export.csv": {
+      "get": {
+        "tags": [
+          "interventions"
+        ],
+        "summary": "Exporter le suivi des interventions en CSV",
+        "description": "The tracking table as CSV, with =,+,-,@ cells neutralised (TB-10).",
+        "operationId": "export_csv_interventions_export_csv_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "route",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(a_planifier|planifiee|en_cours|terminee)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Statut"
+            }
+          },
+          {
+            "name": "responsable_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Responsable Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/interventions": {
+      "post": {
+        "tags": [
+          "interventions"
+        ],
+        "summary": "Créer une intervention depuis une recommandation validée",
+        "description": "Only from a validated recommendation; one active intervention per one.",
+        "operationId": "create_intervention_interventions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterventionCreateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterventionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "interventions"
+        ],
+        "summary": "Lister les interventions",
+        "description": "Paginated tracking table with the TB-08 filters.",
+        "operationId": "list_interventions_interventions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "route",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(a_planifier|planifiee|en_cours|terminee)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Statut"
+            }
+          },
+          {
+            "name": "responsable_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Responsable Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterventionPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/interventions/{intervention_id}": {
+      "get": {
+        "tags": [
+          "interventions"
+        ],
+        "summary": "Détail d'une intervention",
+        "operationId": "get_intervention_interventions__intervention_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "intervention_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Intervention Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterventionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "interventions"
+        ],
+        "summary": "Modifier une intervention et la faire avancer",
+        "description": "Edit fields and/or move to the immediate next status; `terminee` closes it.",
+        "operationId": "update_intervention_interventions__intervention_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "intervention_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Intervention Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterventionPatchIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterventionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/interventions/{intervention_id}/history": {
+      "get": {
+        "tags": [
+          "interventions"
+        ],
+        "summary": "Historique d'une intervention",
+        "operationId": "get_history_interventions__intervention_id__history_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "intervention_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Intervention Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/interventions/{intervention_id}/avant-apres": {
+      "get": {
+        "tags": [
+          "interventions"
+        ],
+        "summary": "Étoiles avant/après et score de référence",
+        "operationId": "get_avant_apres_interventions__intervention_id__avant_apres_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "intervention_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Intervention Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvantApresOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard/kpis": {
+      "get": {
+        "tags": [
+          "tableau de bord"
+        ],
+        "summary": "Indicateurs et graphiques du tableau de bord",
+        "description": "KPIs, stars share, charts, mention and sources in one response.",
+        "operationId": "kpis_dashboard_kpis_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "route",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Route"
+            }
+          },
+          {
+            "name": "statut",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(en_attente|valide|rejete|en_cours|resolu|a_planifier|planifiee|terminee)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Statut"
+            }
+          },
+          {
+            "name": "responsable_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Responsable Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AlertOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "segment_id": {
+            "type": "integer",
+            "title": "Segment Id"
+          },
+          "segment_code": {
+            "type": "string",
+            "title": "Segment Code"
+          },
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "signalement_id": {
+            "type": "integer",
+            "title": "Signalement Id"
+          },
+          "categorie": {
+            "type": "string",
+            "title": "Categorie"
+          },
+          "famille_irap": {
+            "type": "string",
+            "title": "Famille Irap"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "segment_id",
+          "segment_code",
+          "route",
+          "signalement_id",
+          "categorie",
+          "famille_irap",
+          "statut"
+        ],
+        "title": "AlertOut"
+      },
+      "AlertPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AlertOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "AlertPage"
+      },
+      "AvantApresOut": {
+        "properties": {
+          "intervention_id": {
+            "type": "integer",
+            "title": "Intervention Id"
+          },
+          "segment_id": {
+            "type": "integer",
+            "title": "Segment Id"
+          },
+          "segment_code": {
+            "type": "string",
+            "title": "Segment Code"
+          },
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "stars": {
+            "items": {
+              "$ref": "#/components/schemas/AvantApresUsagerOut"
+            },
+            "type": "array",
+            "title": "Stars"
+          },
+          "score_avant": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Avant"
+          },
+          "score_actuel": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Actuel"
+          },
+          "mention": {
+            "type": "string",
+            "title": "Mention"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "intervention_id",
+          "segment_id",
+          "segment_code",
+          "route",
+          "stars",
+          "mention",
+          "note"
+        ],
+        "title": "AvantApresOut"
+      },
+      "AvantApresStarOut": {
+        "properties": {
+          "nombre_etoiles": {
+            "type": "integer",
+            "title": "Nombre Etoiles"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "date_codage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Codage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre_etoiles",
+          "source"
+        ],
+        "title": "AvantApresStarOut"
+      },
+      "AvantApresUsagerOut": {
+        "properties": {
+          "usager": {
+            "type": "string",
+            "title": "Usager"
+          },
+          "avant": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AvantApresStarOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "apres": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AvantApresStarOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "usager"
+        ],
+        "title": "AvantApresUsagerOut"
+      },
+      "Body_create_report_reports_post": {
+        "properties": {
+          "categorie": {
+            "type": "string",
+            "title": "Categorie"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "latitude": {
+            "type": "number",
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "title": "Longitude"
+          },
+          "consentement": {
+            "type": "boolean",
+            "title": "Consentement"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "binary",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "categorie",
+          "description",
+          "latitude",
+          "longitude",
+          "consentement"
+        ],
+        "title": "Body_create_report_reports_post"
+      },
+      "Body_import_segment_attributes_import_segment_attributes_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "source_nom": {
+            "type": "string",
+            "title": "Source Nom"
+          },
+          "source_date": {
+            "type": "string",
+            "title": "Source Date"
+          },
+          "source_version": {
+            "type": "string",
+            "title": "Source Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "source_nom",
+          "source_date",
+          "source_version"
+        ],
+        "title": "Body_import_segment_attributes_import_segment_attributes_post"
+      },
+      "Body_import_segments_import_segments_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "source_nom": {
+            "type": "string",
+            "title": "Source Nom"
+          },
+          "source_date": {
+            "type": "string",
+            "title": "Source Date"
+          },
+          "source_version": {
+            "type": "string",
+            "title": "Source Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "source_nom",
+          "source_date",
+          "source_version"
+        ],
+        "title": "Body_import_segments_import_segments_post"
+      },
+      "CategoryChartItemOut": {
+        "properties": {
+          "categorie": {
+            "type": "string",
+            "title": "Categorie"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "categorie",
+          "label",
+          "count"
+        ],
+        "title": "CategoryChartItemOut"
+      },
+      "CentroidOut": {
+        "properties": {
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lon",
+          "lat"
+        ],
+        "title": "CentroidOut"
+      },
+      "ChartsOut": {
+        "properties": {
+          "segments_par_classe": {
+            "items": {
+              "$ref": "#/components/schemas/ClassChartItemOut"
+            },
+            "type": "array",
+            "title": "Segments Par Classe"
+          },
+          "signalements_par_categorie": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryChartItemOut"
+            },
+            "type": "array",
+            "title": "Signalements Par Categorie"
+          },
+          "interventions_par_statut": {
+            "items": {
+              "$ref": "#/components/schemas/StatusChartItemOut"
+            },
+            "type": "array",
+            "title": "Interventions Par Statut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segments_par_classe",
+          "signalements_par_categorie",
+          "interventions_par_statut"
+        ],
+        "title": "ChartsOut"
+      },
+      "ClassChartItemOut": {
+        "properties": {
+          "classe_index": {
+            "type": "integer",
+            "title": "Classe Index"
+          },
+          "classe": {
+            "type": "string",
+            "title": "Classe"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "color": {
+            "type": "string",
+            "title": "Color"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "classe_index",
+          "classe",
+          "label",
+          "color",
+          "count"
+        ],
+        "title": "ClassChartItemOut"
+      },
+      "DangerOut": {
+        "properties": {
+          "regle": {
+            "type": "string",
+            "title": "Regle"
+          },
+          "justification": {
+            "type": "string",
+            "title": "Justification"
+          }
+        },
+        "type": "object",
+        "required": [
+          "regle",
+          "justification"
+        ],
+        "title": "DangerOut"
+      },
+      "DashboardOut": {
+        "properties": {
+          "indicateurs": {
+            "$ref": "#/components/schemas/IndicatorsOut"
+          },
+          "etoiles_par_route": {
+            "items": {
+              "$ref": "#/components/schemas/RouteStarsOut"
+            },
+            "type": "array",
+            "title": "Etoiles Par Route"
+          },
+          "graphiques": {
+            "$ref": "#/components/schemas/ChartsOut"
+          },
+          "mention": {
+            "type": "string",
+            "title": "Mention"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "indicateurs",
+          "etoiles_par_route",
+          "graphiques",
+          "mention",
+          "sources"
+        ],
+        "title": "DashboardOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "database": {
+            "type": "string",
+            "title": "Database"
+          },
+          "app": {
+            "type": "string",
+            "title": "App"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "database",
+          "app",
+          "version"
+        ],
+        "title": "HealthResponse",
+        "description": "Response of GET /health."
+      },
+      "HistoryEntryOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ancienne_valeur": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ancienne Valeur"
+          },
+          "nouvelle_valeur": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nouvelle Valeur"
+          },
+          "utilisateur_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilisateur Id"
+          },
+          "utilisateur_nom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilisateur Nom"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "HistoryEntryOut"
+      },
+      "HistoryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntryOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "HistoryPage"
+      },
+      "ImportOut": {
+        "properties": {
+          "inserted": {
+            "type": "integer",
+            "title": "Inserted"
+          },
+          "updated": {
+            "type": "integer",
+            "title": "Updated"
+          },
+          "rejected": {
+            "type": "integer",
+            "title": "Rejected"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ImportRowErrorOut"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "valid_ratio": {
+            "type": "number",
+            "title": "Valid Ratio"
+          },
+          "source_id": {
+            "type": "integer",
+            "title": "Source Id"
+          },
+          "recompute_required": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recompute Required"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inserted",
+          "updated",
+          "rejected",
+          "errors",
+          "valid_ratio",
+          "source_id"
+        ],
+        "title": "ImportOut"
+      },
+      "ImportRowErrorOut": {
+        "properties": {
+          "ligne": {
+            "type": "integer",
+            "title": "Ligne"
+          },
+          "raison": {
+            "type": "string",
+            "title": "Raison"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ligne",
+          "raison"
+        ],
+        "title": "ImportRowErrorOut"
+      },
+      "IndicatorsOut": {
+        "properties": {
+          "segments_analyses": {
+            "type": "integer",
+            "title": "Segments Analyses"
+          },
+          "segments_risque_eleve": {
+            "type": "integer",
+            "title": "Segments Risque Eleve"
+          },
+          "signalements_recus": {
+            "type": "integer",
+            "title": "Signalements Recus"
+          },
+          "signalements_valides_ou_resolus": {
+            "type": "integer",
+            "title": "Signalements Valides Ou Resolus"
+          },
+          "interventions_par_statut": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Interventions Par Statut"
+          },
+          "interventions_total": {
+            "type": "integer",
+            "title": "Interventions Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segments_analyses",
+          "segments_risque_eleve",
+          "signalements_recus",
+          "signalements_valides_ou_resolus",
+          "interventions_par_statut",
+          "interventions_total"
+        ],
+        "title": "IndicatorsOut"
+      },
+      "InterventionCreateIn": {
+        "properties": {
+          "recommandation_id": {
+            "type": "integer",
+            "title": "Recommandation Id"
+          },
+          "priorite": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "haute",
+                  "moyenne",
+                  "basse"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priorite"
+          },
+          "cout_estime": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cout Estime"
+          },
+          "responsable_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "recommandation_id"
+        ],
+        "title": "InterventionCreateIn",
+        "description": "Create an intervention from a validated recommendation."
+      },
+      "InterventionOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "recommandation_id": {
+            "type": "integer",
+            "title": "Recommandation Id"
+          },
+          "titre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Titre"
+          },
+          "segment_id": {
+            "type": "integer",
+            "title": "Segment Id"
+          },
+          "segment_code": {
+            "type": "string",
+            "title": "Segment Code"
+          },
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "danger": {
+            "$ref": "#/components/schemas/DangerOut"
+          },
+          "contre_mesure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__intervention__CounterMeasureOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priorite": {
+            "type": "string",
+            "title": "Priorite"
+          },
+          "priorite_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priorite Label"
+          },
+          "cout_estime": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cout Estime"
+          },
+          "responsable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResponsableOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "statut_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statut Label"
+          },
+          "score_avant": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Avant"
+          },
+          "date_debut": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Debut"
+          },
+          "date_cloture": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Cloture"
+          },
+          "recodification_recommandee": {
+            "type": "boolean",
+            "title": "Recodification Recommandee"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "recommandation_id",
+          "segment_id",
+          "segment_code",
+          "route",
+          "danger",
+          "priorite",
+          "statut",
+          "recodification_recommandee"
+        ],
+        "title": "InterventionOut",
+        "description": "One intervention with the joined tracking data (TB-02)."
+      },
+      "InterventionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InterventionOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "InterventionPage"
+      },
+      "InterventionPatchIn": {
+        "properties": {
+          "priorite": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "haute",
+                  "moyenne",
+                  "basse"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priorite"
+          },
+          "cout_estime": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cout Estime"
+          },
+          "responsable_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsable Id"
+          },
+          "statut": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "a_planifier",
+                  "planifiee",
+                  "en_cours",
+                  "terminee"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statut"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "InterventionPatchIn",
+        "description": "Edit fields and/or move to the immediate next status."
+      },
+      "LayerOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "legend": {
+            "items": {
+              "$ref": "#/components/schemas/LegendItemOut"
+            },
+            "type": "array",
+            "title": "Legend"
+          },
+          "message_usage": {
+            "type": "string",
+            "title": "Message Usage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nom",
+          "description",
+          "legend",
+          "message_usage"
+        ],
+        "title": "LayerOut",
+        "description": "One map layer with its legend and usage message (CR-04, CR-06)."
+      },
+      "LayerPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LayerOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "LayerPage"
+      },
+      "LegendItemOut": {
+        "properties": {
+          "classe_index": {
+            "type": "integer",
+            "title": "Classe Index"
+          },
+          "color": {
+            "type": "string",
+            "title": "Color"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning"
+          }
+        },
+        "type": "object",
+        "required": [
+          "classe_index",
+          "color",
+          "label",
+          "meaning"
+        ],
+        "title": "LegendItemOut"
+      },
+      "LoginIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 5,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginIn",
+        "description": "Login body."
+      },
+      "MethodologyOut": {
+        "properties": {
+          "bandeau_infrastructure": {
+            "type": "string",
+            "title": "Bandeau Infrastructure"
+          },
+          "note_sous_declaration": {
+            "type": "string",
+            "title": "Note Sous Declaration"
+          },
+          "mention": {
+            "type": "string",
+            "title": "Mention"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bandeau_infrastructure",
+          "note_sous_declaration",
+          "mention"
+        ],
+        "title": "MethodologyOut",
+        "description": "CR-10 banner, CR-12 note and CR-03 mention."
+      },
+      "ParameterListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ParameterOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "ParameterListOut",
+        "description": "All current parameters."
+      },
+      "ParameterOut": {
+        "properties": {
+          "cle": {
+            "type": "string",
+            "title": "Cle"
+          },
+          "valeur": {
+            "type": "string",
+            "title": "Valeur"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "modifie_par": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modifie Par"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cle",
+          "valeur",
+          "version"
+        ],
+        "title": "ParameterOut",
+        "description": "One current parameter with its version."
+      },
+      "ParameterPatchIn": {
+        "properties": {
+          "valeur": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Valeur",
+            "description": "Nouvelle valeur"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valeur"
+        ],
+        "title": "ParameterPatchIn",
+        "description": "New value of a parameter. A new version is created, never an update."
+      },
+      "ParameterPatchOut": {
+        "properties": {
+          "cle": {
+            "type": "string",
+            "title": "Cle"
+          },
+          "valeur": {
+            "type": "string",
+            "title": "Valeur"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "recompute_required": {
+            "type": "boolean",
+            "title": "Recompute Required"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cle",
+          "valeur",
+          "version",
+          "recompute_required"
+        ],
+        "title": "ParameterPatchOut",
+        "description": "Result of PATCH /parameters/{cle}."
+      },
+      "PasswordResetIn": {
+        "properties": {
+          "new_password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "New Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "new_password"
+        ],
+        "title": "PasswordResetIn",
+        "description": "Admin-assisted password reset (UT-07, no e-mail service)."
+      },
+      "PhotoDeleteOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "has_photo": {
+            "type": "boolean",
+            "title": "Has Photo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "has_photo"
+        ],
+        "title": "PhotoDeleteOut"
+      },
+      "ProfileUpdateIn": {
+        "properties": {
+          "nom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom"
+          },
+          "current_password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Password"
+          },
+          "new_password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ProfileUpdateIn",
+        "description": "Self-service profile update (UT-06). A password change needs the current one."
+      },
+      "RecommendationGenerateOut": {
+        "properties": {
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          }
+        },
+        "type": "object",
+        "required": [
+          "created",
+          "skipped"
+        ],
+        "title": "RecommendationGenerateOut",
+        "description": "Result of POST /recommendations/generate."
+      },
+      "RecommendationOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "segment_id": {
+            "type": "integer",
+            "title": "Segment Id"
+          },
+          "segment_code": {
+            "type": "string",
+            "title": "Segment Code"
+          },
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "regle": {
+            "type": "string",
+            "title": "Regle"
+          },
+          "justification": {
+            "type": "string",
+            "title": "Justification"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "contre_mesure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/app__schemas__recommendation__CounterMeasureOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alternatives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alternatives"
+          },
+          "cout_estime": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cout Estime"
+          },
+          "bcr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bcr"
+          },
+          "bcr_label": {
+            "type": "string",
+            "title": "Bcr Label"
+          },
+          "qualifie": {
+            "type": "boolean",
+            "title": "Qualifie"
+          },
+          "valide_par": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valide Par"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "segment_id",
+          "segment_code",
+          "route",
+          "regle",
+          "justification",
+          "statut",
+          "bcr_label",
+          "qualifie"
+        ],
+        "title": "RecommendationOut",
+        "description": "One recommendation with its justification, cost and reference BCR."
+      },
+      "RecommendationPageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "RecommendationPageOut",
+        "description": "Paginated recommendation list."
+      },
+      "RecommendationPatchIn": {
+        "properties": {
+          "statut": {
+            "type": "string",
+            "enum": [
+              "validee",
+              "rejetee"
+            ],
+            "title": "Statut"
+          },
+          "motif": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motif"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "statut"
+        ],
+        "title": "RecommendationPatchIn",
+        "description": "Validation body. `motif` is required for a rejection."
+      },
+      "RecommendationStatusOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "valide_par": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valide Par"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "statut"
+        ],
+        "title": "RecommendationStatusOut",
+        "description": "Answer of PATCH /recommendations/{id}."
+      },
+      "RecomputeOut": {
+        "properties": {
+          "segments": {
+            "type": "integer",
+            "title": "Segments"
+          },
+          "classes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Classes"
+          },
+          "donnees_incompletes": {
+            "type": "integer",
+            "title": "Donnees Incompletes"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Duration Ms"
+          },
+          "version_formule": {
+            "type": "string",
+            "title": "Version Formule"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segments",
+          "classes",
+          "donnees_incompletes",
+          "duration_ms",
+          "version_formule"
+        ],
+        "title": "RecomputeOut",
+        "description": "Result of POST /risk/recompute."
+      },
+      "RegisterIn": {
+        "properties": {
+          "nom": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Nom"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 5,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nom",
+          "email",
+          "password"
+        ],
+        "title": "RegisterIn",
+        "description": "Public registration: always creates a `citoyen`.\n\n`role` is not part of the schema and extra fields are rejected, so a\nrequest cannot escalate its role."
+      },
+      "ReportCategoryOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "famille_irap": {
+            "type": "string",
+            "title": "Famille Irap"
+          },
+          "ids_exemple": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Ids Exemple"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "famille_irap",
+          "ids_exemple"
+        ],
+        "title": "ReportCategoryOut"
+      },
+      "ReportCategoryPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportCategoryOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "ReportCategoryPage"
+      },
+      "ReportNoticeOut": {
+        "properties": {
+          "consentement": {
+            "type": "string",
+            "title": "Consentement"
+          },
+          "avertissement_photos": {
+            "type": "string",
+            "title": "Avertissement Photos"
+          },
+          "loi": {
+            "type": "string",
+            "title": "Loi"
+          },
+          "donnees_minimales": {
+            "type": "string",
+            "title": "Donnees Minimales"
+          }
+        },
+        "type": "object",
+        "required": [
+          "consentement",
+          "avertissement_photos",
+          "loi",
+          "donnees_minimales"
+        ],
+        "title": "ReportNoticeOut"
+      },
+      "ReportOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "utilisateur_id": {
+            "type": "integer",
+            "title": "Utilisateur Id"
+          },
+          "categorie": {
+            "type": "string",
+            "title": "Categorie"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "motif_rejet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motif Rejet"
+          },
+          "point": {
+            "$ref": "#/components/schemas/ReportPointOut"
+          },
+          "segment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment Id"
+          },
+          "segment_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment Code"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          },
+          "distance_rattachement_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Rattachement M"
+          },
+          "doublon_de_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doublon De Id"
+          },
+          "has_photo": {
+            "type": "boolean",
+            "title": "Has Photo"
+          },
+          "valide_par": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valide Par"
+          },
+          "valide_le": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valide Le"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "utilisateur_id",
+          "categorie",
+          "description",
+          "statut",
+          "point",
+          "has_photo"
+        ],
+        "title": "ReportOut",
+        "description": "One citizen report with its attachment and status."
+      },
+      "ReportPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "ReportPage"
+      },
+      "ReportPointOut": {
+        "properties": {
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lon",
+          "lat"
+        ],
+        "title": "ReportPointOut"
+      },
+      "ReportStatusIn": {
+        "properties": {
+          "statut": {
+            "type": "string",
+            "enum": [
+              "valide",
+              "rejete",
+              "en_cours",
+              "resolu"
+            ],
+            "title": "Statut"
+          },
+          "motif": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Motif"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "statut"
+        ],
+        "title": "ReportStatusIn",
+        "description": "Body of PATCH /reports/{id}/status. A rejection needs a motif."
+      },
+      "ResponsableOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nom",
+          "email"
+        ],
+        "title": "ResponsableOut"
+      },
+      "RiskDetailOut": {
+        "properties": {
+          "segment_id": {
+            "type": "integer",
+            "title": "Segment Id"
+          },
+          "segment_code": {
+            "type": "string",
+            "title": "Segment Code"
+          },
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "classe": {
+            "type": "string",
+            "title": "Classe"
+          },
+          "classe_label": {
+            "type": "string",
+            "title": "Classe Label"
+          },
+          "color": {
+            "type": "string",
+            "title": "Color"
+          },
+          "donnees_incompletes": {
+            "type": "boolean",
+            "title": "Donnees Incompletes"
+          },
+          "version_formule": {
+            "type": "string",
+            "title": "Version Formule"
+          },
+          "mention": {
+            "type": "string",
+            "title": "Mention"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "facteurs": {
+            "items": {
+              "$ref": "#/components/schemas/RiskFactorOut"
+            },
+            "type": "array",
+            "title": "Facteurs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segment_id",
+          "segment_code",
+          "route",
+          "score",
+          "classe",
+          "classe_label",
+          "color",
+          "donnees_incompletes",
+          "version_formule",
+          "mention",
+          "facteurs"
+        ],
+        "title": "RiskDetailOut",
+        "description": "Full explainability payload of GET /risk/segments/{id} (AR-09)."
+      },
+      "RiskFactorOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "poids_nominal": {
+            "type": "number",
+            "title": "Poids Nominal"
+          },
+          "poids_effectif": {
+            "type": "number",
+            "title": "Poids Effectif"
+          },
+          "valeur_brute": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valeur Brute"
+          },
+          "valeur_normalisee": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valeur Normalisee"
+          },
+          "contribution": {
+            "type": "number",
+            "title": "Contribution"
+          },
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "libelle",
+          "poids_nominal",
+          "poids_effectif",
+          "contribution",
+          "statut"
+        ],
+        "title": "RiskFactorOut",
+        "description": "One explainable factor: weight, raw value, normalised value, points."
+      },
+      "RiskPageOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RiskSummaryOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "RiskPageOut",
+        "description": "Paginated risk list."
+      },
+      "RiskSummaryOut": {
+        "properties": {
+          "segment_id": {
+            "type": "integer",
+            "title": "Segment Id"
+          },
+          "segment_code": {
+            "type": "string",
+            "title": "Segment Code"
+          },
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "pk_debut": {
+            "type": "string",
+            "title": "Pk Debut"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "classe": {
+            "type": "string",
+            "title": "Classe"
+          },
+          "classe_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classe Label"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "donnees_incompletes": {
+            "type": "boolean",
+            "title": "Donnees Incompletes"
+          },
+          "version_formule": {
+            "type": "string",
+            "title": "Version Formule"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segment_id",
+          "segment_code",
+          "route",
+          "pk_debut",
+          "score",
+          "classe",
+          "donnees_incompletes",
+          "version_formule"
+        ],
+        "title": "RiskSummaryOut",
+        "description": "One row of GET /risk/segments."
+      },
+      "RouteOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "classe": {
+            "type": "string",
+            "title": "Classe"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "nb_itineraires": {
+            "type": "integer",
+            "title": "Nb Itineraires"
+          },
+          "nb_segments": {
+            "type": "integer",
+            "title": "Nb Segments"
+          },
+          "longueur_totale_m": {
+            "type": "number",
+            "title": "Longueur Totale M"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "nom",
+          "classe",
+          "nb_itineraires",
+          "nb_segments",
+          "longueur_totale_m"
+        ],
+        "title": "RouteOut",
+        "description": "One road axis with its counts and source."
+      },
+      "RoutePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RouteOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "RoutePage"
+      },
+      "RouteStarsOut": {
+        "properties": {
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "avant_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avant Pct"
+          },
+          "apres_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apres Pct"
+          },
+          "unite": {
+            "type": "string",
+            "title": "Unite"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "route",
+          "unite"
+        ],
+        "title": "RouteStarsOut",
+        "description": "TB-06: length-weighted share of km at 3 stars or more, per period."
+      },
+      "SegmentAttributesOut": {
+        "properties": {
+          "obstacle_lateral_lt5m": {
+            "type": "boolean",
+            "title": "Obstacle Lateral Lt5M"
+          },
+          "courbe_vitesse_gt80": {
+            "type": "boolean",
+            "title": "Courbe Vitesse Gt80"
+          },
+          "accotement_non_revetu": {
+            "type": "boolean",
+            "title": "Accotement Non Revetu"
+          },
+          "glissiere_queue_de_carpe": {
+            "type": "boolean",
+            "title": "Glissiere Queue De Carpe"
+          },
+          "carrefour_T_tag_droite": {
+            "type": "boolean",
+            "title": "Carrefour T Tag Droite"
+          },
+          "traversee_pieton_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traversee Pieton M"
+          },
+          "pieton_sans_trottoir_gt40": {
+            "type": "boolean",
+            "title": "Pieton Sans Trottoir Gt40"
+          },
+          "zone_urbaine_etroite": {
+            "type": "boolean",
+            "title": "Zone Urbaine Etroite"
+          },
+          "marquage_degrade": {
+            "type": "boolean",
+            "title": "Marquage Degrade"
+          },
+          "passage_pieton_non_eclaire": {
+            "type": "boolean",
+            "title": "Passage Pieton Non Eclaire"
+          },
+          "route_3_voies_illisible": {
+            "type": "boolean",
+            "title": "Route 3 Voies Illisible"
+          },
+          "densite_accidents_fsi_km_an": {
+            "type": "number",
+            "title": "Densite Accidents Fsi Km An"
+          },
+          "risque_collectif": {
+            "type": "number",
+            "title": "Risque Collectif"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "obstacle_lateral_lt5m",
+          "courbe_vitesse_gt80",
+          "accotement_non_revetu",
+          "glissiere_queue_de_carpe",
+          "carrefour_T_tag_droite",
+          "pieton_sans_trottoir_gt40",
+          "zone_urbaine_etroite",
+          "marquage_degrade",
+          "passage_pieton_non_eclaire",
+          "route_3_voies_illisible",
+          "densite_accidents_fsi_km_an",
+          "risque_collectif"
+        ],
+        "title": "SegmentAttributesOut",
+        "description": "The safety attributes of a segment (extension D2)."
+      },
+      "SegmentCollection": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "FeatureCollection",
+            "title": "Type"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentFeature"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "features"
+        ],
+        "title": "SegmentCollection",
+        "description": "GeoJSON FeatureCollection returned by GET /segments."
+      },
+      "SegmentDetailOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "pk_debut": {
+            "type": "string",
+            "title": "Pk Debut"
+          },
+          "pk_fin": {
+            "type": "string",
+            "title": "Pk Fin"
+          },
+          "longueur_m": {
+            "type": "number",
+            "title": "Longueur M"
+          },
+          "vitesse_limite": {
+            "type": "integer",
+            "title": "Vitesse Limite"
+          },
+          "v85": {
+            "type": "integer",
+            "title": "V85"
+          },
+          "vitesse_retenue": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vitesse Retenue"
+          },
+          "segmente_100m": {
+            "type": "boolean",
+            "title": "Segmente 100M"
+          },
+          "centroid": {
+            "$ref": "#/components/schemas/CentroidOut"
+          },
+          "stars": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentStarOut"
+            },
+            "type": "array",
+            "title": "Stars"
+          },
+          "attributs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SegmentAttributesOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "donnees_demo": {
+            "type": "boolean",
+            "title": "Donnees Demo"
+          },
+          "score": {
+            "$ref": "#/components/schemas/SegmentScoreOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "route",
+          "pk_debut",
+          "pk_fin",
+          "longueur_m",
+          "vitesse_limite",
+          "v85",
+          "segmente_100m",
+          "centroid",
+          "stars",
+          "sources",
+          "donnees_demo",
+          "score"
+        ],
+        "title": "SegmentDetailOut",
+        "description": "The segment sheet returned by GET /segments/{id}."
+      },
+      "SegmentFeature": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "Feature",
+            "title": "Type"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/SegmentGeometry"
+          },
+          "properties": {
+            "$ref": "#/components/schemas/SegmentProperties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "geometry",
+          "properties"
+        ],
+        "title": "SegmentFeature"
+      },
+      "SegmentGeometry": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "coordinates": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Coordinates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "SegmentGeometry",
+        "description": "GeoJSON LineString geometry (WGS84)."
+      },
+      "SegmentProperties": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "route_code": {
+            "type": "string",
+            "title": "Route Code"
+          },
+          "pk_debut": {
+            "type": "string",
+            "title": "Pk Debut"
+          },
+          "pk_fin": {
+            "type": "string",
+            "title": "Pk Fin"
+          },
+          "longueur_m": {
+            "type": "number",
+            "title": "Longueur M"
+          },
+          "vitesse_limite": {
+            "type": "integer",
+            "title": "Vitesse Limite"
+          },
+          "v85": {
+            "type": "integer",
+            "title": "V85"
+          },
+          "vitesse_retenue": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vitesse Retenue"
+          },
+          "segmente_100m": {
+            "type": "boolean",
+            "title": "Segmente 100M"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "classe": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Classe"
+          },
+          "classe_label": {
+            "type": "string",
+            "title": "Classe Label"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "route_code",
+          "pk_debut",
+          "pk_fin",
+          "longueur_m",
+          "vitesse_limite",
+          "v85",
+          "segmente_100m",
+          "classe",
+          "classe_label"
+        ],
+        "title": "SegmentProperties",
+        "description": "Properties of one segment feature, for the selected layer."
+      },
+      "SegmentScoreOut": {
+        "properties": {
+          "classe": {
+            "type": "string",
+            "title": "Classe"
+          },
+          "classe_label": {
+            "type": "string",
+            "title": "Classe Label"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "valeur": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valeur"
+          },
+          "lien": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lien"
+          },
+          "version_formule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Formule"
+          }
+        },
+        "type": "object",
+        "required": [
+          "classe",
+          "classe_label"
+        ],
+        "title": "SegmentScoreOut",
+        "description": "Score class and colour; the number is only present for staff."
+      },
+      "SegmentStarOut": {
+        "properties": {
+          "usager": {
+            "type": "string",
+            "title": "Usager"
+          },
+          "periode": {
+            "type": "string",
+            "title": "Periode"
+          },
+          "nombre_etoiles": {
+            "type": "integer",
+            "title": "Nombre Etoiles"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "date_codage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Codage"
+          },
+          "source_donnee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "usager",
+          "periode",
+          "nombre_etoiles",
+          "source"
+        ],
+        "title": "SegmentStarOut",
+        "description": "One imported Star Rating row for a segment (CR-02)."
+      },
+      "SourceOut": {
+        "properties": {
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "demo": {
+            "type": "boolean",
+            "title": "Demo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nom",
+          "version",
+          "demo"
+        ],
+        "title": "SourceOut",
+        "description": "Provenance of a dataset (CR-09)."
+      },
+      "StatusChartItemOut": {
+        "properties": {
+          "statut": {
+            "type": "string",
+            "title": "Statut"
+          },
+          "statut_label": {
+            "type": "string",
+            "title": "Statut Label"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "statut",
+          "statut_label",
+          "count"
+        ],
+        "title": "StatusChartItemOut"
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "expires_in"
+        ],
+        "title": "TokenResponse",
+        "description": "Answer of POST /auth/login."
+      },
+      "UserCreateIn": {
+        "properties": {
+          "nom": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Nom"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 5,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "responsable",
+              "citoyen"
+            ],
+            "title": "Role",
+            "default": "citoyen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nom",
+          "email",
+          "password"
+        ],
+        "title": "UserCreateIn",
+        "description": "Admin account creation: any role."
+      },
+      "UserPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UserPublic"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "UserPage",
+        "description": "Paginated user list."
+      },
+      "UserPublic": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "responsable",
+              "citoyen"
+            ],
+            "title": "Role"
+          },
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          },
+          "date_creation": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Date Creation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nom",
+          "email",
+          "role",
+          "actif",
+          "date_creation"
+        ],
+        "title": "UserPublic",
+        "description": "A user as returned by the API. Never contains password data."
+      },
+      "UserUpdateIn": {
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "admin",
+                  "responsable",
+                  "citoyen"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "actif": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actif"
+          }
+        },
+        "type": "object",
+        "title": "UserUpdateIn",
+        "description": "Admin update: role and/or active flag."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "app__schemas__intervention__CounterMeasureOut": {
+        "properties": {
+          "id_irap": {
+            "type": "integer",
+            "title": "Id Irap"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "unite": {
+            "type": "string",
+            "title": "Unite"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_irap",
+          "libelle",
+          "unite"
+        ],
+        "title": "CounterMeasureOut"
+      },
+      "app__schemas__recommendation__CounterMeasureOut": {
+        "properties": {
+          "id_irap": {
+            "type": "integer",
+            "title": "Id Irap"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "unite": {
+            "type": "string",
+            "title": "Unite"
+          },
+          "duree_service": {
+            "type": "integer",
+            "title": "Duree Service"
+          },
+          "cout_ttc": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cout Ttc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_irap",
+          "libelle",
+          "unite",
+          "duree_service"
+        ],
+        "title": "CounterMeasureOut",
+        "description": "Primary countermeasure of a recommendation."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Jeton JWT obtenu via /auth/login",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

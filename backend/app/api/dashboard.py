@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_session
 from app.core.security import require_role
 from app.models import Utilisateur
+from app.schemas.dashboard import DashboardOut
 from app.services.dashboard import DashboardError, build_kpis
 
 router = APIRouter(prefix="/dashboard", tags=["tableau de bord"])
@@ -19,7 +20,11 @@ STATUTS_PATTERN = (
 )
 
 
-@router.get("/kpis", summary="Indicateurs et graphiques du tableau de bord")
+@router.get(
+    "/kpis",
+    response_model=DashboardOut,
+    summary="Indicateurs et graphiques du tableau de bord",
+)
 def kpis(
     route: str | None = None,
     statut: str | None = Query(None, pattern=STATUTS_PATTERN),
