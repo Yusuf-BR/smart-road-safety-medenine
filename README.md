@@ -141,14 +141,20 @@ accepts any authenticated role; the import is admin only.
 | Route | Purpose |
 |---|---|
 | `GET /routes` | The six axes with itinerary count, length, segment count and source. |
-| `GET /segments` | GeoJSON FeatureCollection for one `layer` (`etoiles_occupant`, `densite_risque`, `risque_collectif`, `vitesse_v85`, `score_risque`); filters `route`, `classe` (1–5), `bbox=minx,miny,maxx,maxy`, `limit` (max 2000), `offset`. |
+| `GET /segments` | GeoJSON FeatureCollection for one `layer` (`etoiles_occupant`, `densite_risque`, `risque_collectif`, `vitesse_v85`, `score_risque`, `signalements`, `interventions`); filters `route`, `classe` (1–5), `bbox=minx,miny,maxx,maxy`, `limit` (max 2000), `offset`. |
+| `GET /segments/export.csv` | The same view as CSV (CA-11), with the same filters and injection-safe cells. |
 | `GET /segments/{id}` | Segment sheet: centroid, imported stars per user/period, attributes, sources and score class/colour (the number is reserved to admin and responsable). |
-| `GET /layers` | The five layers with legend (5 colours) and usage message; density and collective-risk layers are distinct (CR-06). |
+| `GET /layers` | The seven layers with legend (5 colours) and usage message; density, collective-risk, report and intervention layers are distinct (CR-06). |
 | `GET /meta/methodology` | CR-10 banner, CR-12 under-reporting note and CR-03 mention. |
 | `POST /import/segments` | CSV or GeoJSON upload plus `source_nom`, `source_date`, `source_version`; per-row validation, idempotent upsert, 5 MB limit. |
+| `POST /import/segment-attributes` | Admin CSV/GeoJSON import of the `segment_attribut` rows (CA-07), with source metadata; it never touches stars or segment speeds. |
 
 The map UI is intentionally left to the frontend developer: every legend colour,
 legend text, usage message and source label comes from these endpoints.
+
+Profile and password: `PATCH /auth/me` updates the current user's name and, with
+the current password, their password (UT-06). `POST /users/{id}/reset-password`
+is the admin-assisted reset (UT-07, no e-mail service in version 1).
 
 ## Interventions, dashboard and demo activity (Prompt 07)
 

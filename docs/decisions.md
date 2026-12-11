@@ -322,3 +322,42 @@ The optional `GET /interventions/export.csv` uses the same filters as the
 tracking table and prefixes any cell starting with `=`, `+`, `-` or `@` with a
 single quote, so a spreadsheet never evaluates it. The file is served as
 `text/csv` with an attachment disposition. `backend/tests/test_interventions_export.py`.
+
+## D24 — Report and intervention map layers (2026-12-11)
+
+CA-09 lists `signalements` and `interventions` as map layers. They are segment
+layers aggregating a count per segment; a count of zero is exposed as
+`non_calcule` rather than as a misleading green. Four versioned DEMO boundaries
+per layer (`borne_signalements_1..4` = 1/2/3/5, `borne_interventions_1..4` =
+1/2/3/4) give the five CR-04 colours. The report layer counts all citizen
+reports and the intervention layer counts interventions; both are read-only and
+never modify iRAP data. The layer sources are labelled "Signalements citoyens
+(module 3)" and "Interventions (module 5)".
+`backend/tests/test_report_intervention_layers.py`, `test_layers_legend.py`.
+
+## D25 — Profile update and admin-assisted password reset (2026-12-11)
+
+UT-06 is `PATCH /auth/me`: a user may change their name, and their password only
+by providing the current one. Role, e-mail and active flag cannot be changed
+there (the schema rejects extra fields). UT-07 is
+`POST /users/{id}/reset-password`, admin only: version 1 has no e-mail service,
+so the reset is assisted by an administrator. Both actions write a `historique`
+row and never store a password or a token. `backend/tests/test_profile.py`,
+`test_password_reset.py`.
+
+## D26 — Admin import of segment attributes (2026-12-11)
+
+CA-07 requires importing segments *and* attributes. `POST /import/segments`
+covers geometry and speeds; a separate `POST /import/segment-attributes`
+(admin only) upserts `segment_attribut` from CSV or GeoJSON with the required
+source metadata (CR-09). It is an administrator data import, not a citizen
+report: CR-14 still forbids any report endpoint from writing attributes, and the
+import never touches `etoiles`, segment geometry or speeds (CR-02). The response
+asks for a recompute. `backend/tests/test_import_attributes.py`.
+
+## D27 — Segment view CSV export (2026-12-11)
+
+CA-11 is satisfied by `GET /segments` (GeoJSON) and `GET /segments/export.csv`
+(CSV with the same filters). Cells starting with `=`, `+`, `-` or `@` are
+prefixed with a quote through the shared `services/csv_utils.py` helper, also
+used by the intervention export. `backend/tests/test_segments_export.py`.
