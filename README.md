@@ -5,7 +5,7 @@ aligned with the iRAP methodology. The platform covers the infrastructure pillar
 of the Safe System only (CR-10).
 
 This repository is the **foundation**: repo scaffold, PostGIS schema, seeded
-demo data, API health endpoint and React shell.
+demo data, API health endpoint, JWT authentication and React shell.
 
 ## Stack
 
@@ -14,47 +14,80 @@ demo data, API health endpoint and React shell.
 - Tests: pytest (+ coverage), against a separate PostGIS database
 - Infra: Docker Compose (db, api, web), GitHub Actions
 
-## Quick start (Docker Compose)
+## First run from zero
+
+### 1. Create your `.env`
 
 ```bash
 cp .env.example .env
+```
+
+`docker compose` refuses to start if a required value is missing. Every value in
+`.env.example` is a development placeholder: change `JWT_SECRET` and the three
+DEMO passwords before any real use.
+
+| Variable | Meaning |
+|---|---|
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Database account and name created at the first start of the db container. |
+| `DATABASE_URL` | SQLAlchemy URL used by the API. `db:5432` inside Compose, `localhost:5433` for a local uvicorn run. |
+| `TEST_DATABASE_URL` | Separate database used by pytest. Never the same as `DATABASE_URL`. |
+| `JWT_SECRET` | Secret that signs the access tokens. Required, no default. Generate: `python -c "import secrets; print(secrets.token_urlsafe(48))"`. |
+| `JWT_ALGORITHM` | Token signing algorithm, `HS256`. |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime, default 60 minutes. |
+| `CORS_ORIGINS` | Comma-separated browser origins. Never a wildcard. |
+| `DEMO_ADMIN_PASSWORD`, `DEMO_RESPONSABLE_PASSWORD`, `DEMO_CITOYEN_PASSWORD` | Passwords of the three DEMO accounts created by the seed. Required. |
+| `BCRYPT_ROUNDS` | bcrypt work factor, 12 in production. Tests force 4 (D6). |
+
+### 2. Start the stack
+
+```bash
 docker compose up --build
 ```
 
 - API: http://localhost:8000/health — Swagger: http://localhost:8000/docs
 - Web: http://localhost:5173
-- Database: `localhost:5433` (user `postgres`, password `postgres`, db `road_safety`)
+- Database: `localhost:5433` (from `.env`), test database `road_safety_test`
+  created by `database/init/02-test-db.sh` on the first start.
 
-Fill the database (idempotent, safe to run twice):
+### 3. Fill the database
 
 ```bash
-docker compose exec api python -m app.seed.run
+docker compose exec -T api python -m app.seed.run
 ```
 
-## Local development
+The seed is idempotent: safe to run twice, the row counts stay the same.
 
-Backend (from `backend/`):
+### 4. Run the tests
+
+From a local venv (from `backend/`):
 
 ```bash
 python -m venv .venv
 .venv/Scripts/activate        # Windows; use source .venv/bin/activate on Linux/macOS
 pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-The default `DATABASE_URL` points at `localhost:5433` (the Compose database).
-Start only the database with `docker compose up db`.
-
-Tests (from `backend/`):
-
-```bash
 pytest
 ```
 
-`TEST_DATABASE_URL` defaults to
-`postgresql+psycopg://postgres:postgres@localhost:5433/road_safety_test`.
-The test database is created by `database/init/02-test-db.sh` on the first
-container start.
+The test database must exist: start it with `docker compose up -d db`.
+
+Inside the API container (the test database is then on host `db`):
+
+```bash
+docker compose exec -T \
+  -e TEST_DATABASE_URL=postgresql+psycopg://postgres:postgres@db:5432/road_safety_test \
+  api pytest
+```
+
+No `.env` is needed for pytest: `conftest.py` sets fake secrets, a low bcrypt
+cost and points `DATABASE_URL` at `TEST_DATABASE_URL`.
+
+### 5. Reset the database
+
+```bash
+docker compose down -v          # removes the pgdata volume: all data is lost
+docker compose up -d --build
+docker compose exec -T api python -m app.seed.run
+```
 
 ## Layout
 
@@ -72,11 +105,7 @@ docs/spec/                         data model and roles reference
 
 The API uses JWT Bearer tokens (HS256) and bcrypt password hashes. `JWT_SECRET`
 and the three DEMO passwords have no default in the code: they are read from
-`.env` (see `.env.example`). Generate a real secret with:
-
-```bash
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-```
+`.env` (see `.env.example`).
 
 The seed creates three **DEMO** accounts. Their passwords are the
 `DEMO_*_PASSWORD` values of your `.env`:

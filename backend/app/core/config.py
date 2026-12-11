@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     demo_responsable_password: str
     demo_citoyen_password: str
 
+    # bcrypt work factor (D6). 12 in production; tests set 4 to stay fast.
+    bcrypt_rounds: int = 12
+
     @property
     def cors_origin_list(self) -> list[str]:
         """Allowed CORS origins as a list."""

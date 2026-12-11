@@ -85,3 +85,36 @@ D4 points 4 and 5 and follows Table 2 of the report exactly:
 RN1 Gabès–Médenine has no V85 measurement; the Hassi Amor value is reused and
 flagged as an assumption. Speed limits are separate demo values and do not
 change. `backend/tests/test_v85_mapping.py` freezes this table.
+
+## D6 — bcrypt cost is 12 in production and 4 in tests (2026-12-10)
+
+bcrypt cost is 12 in production and 4 in tests, to keep the suite fast. The
+work factor is the setting `BCRYPT_ROUNDS` (default 12, from the environment).
+`backend/tests/conftest.py` forces `BCRYPT_ROUNDS=4` before any app import, so
+the hundreds of test hashes cost milliseconds instead of tenths of a second.
+Only the test process lowers it: a deployment that sets nothing hashes at 12.
+`backend/tests/test_bcrypt_default_cost.py` checks both sides and that the
+stored hash carries the configured cost. This changes no API behavior.
+
+## D7 — Test isolation: one seed per session, one transaction per test (2026-12-11)
+
+The suite took 202 s because every test emptied the database and ran the full
+seed again (~2.5 s each). The isolation strategy is now:
+
+1. **Once per session**: create the PostGIS schema and run the seed. The data
+   is committed once, before any test.
+2. **Once per test**: open one connection, begin one transaction, and roll it
+   back at the end. The `session` fixture and the API dependency `get_session`
+   both use that connection (`join_transaction_mode="create_savepoint"`), so an
+   endpoint `commit()` only releases a savepoint. Test writes (users,
+   parameters, history rows) never reach another test.
+3. **No test needs a clean database of its own.** Every test starts from the
+   seed and nothing else. No test keeps its own setup, so there is no exception
+   list. `backend/tests/test_isolation.py` checks that a row written by one test
+   is gone in the next one.
+
+No assertion was weakened and no test was skipped. `pytest-randomly` shuffles the
+order on every run to prove there is no order dependence. Result: 111 tests in
+about 7.5 s instead of 202 s. A test that needs to check a committed seed write
+(a real multi-connection commit) would have to run outside this transaction, but
+no current test does.

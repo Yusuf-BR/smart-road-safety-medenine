@@ -4,6 +4,11 @@ Tests always run against a separate database (`TEST_DATABASE_URL`), never the
 application database. `DATABASE_URL` is set before the app engine is imported so
 `app.core.db.engine` points at the test database too.
 
+Isolation (decision D7): the schema is created and the seed is applied ONCE per
+session, then every test runs inside one transaction that is rolled back at the
+end. The API and the test fixtures share that transaction's connection, so a row
+written by a test (or by an endpoint it calls) never reaches another test.
+
 Security settings are also set before any app import: the code has no default
 secret. The shared helpers `make_user`, `auth_headers` and `client_as` are
 documented in `docs/testing.md`.
@@ -20,13 +25,19 @@ os.environ.setdefault("JWT_SECRET", "test-only-secret-not-used-anywhere-else")
 os.environ.setdefault("DEMO_ADMIN_PASSWORD", "demo-admin-2026")
 os.environ.setdefault("DEMO_RESPONSABLE_PASSWORD", "demo-responsable-2026")
 os.environ.setdefault("DEMO_CITOYEN_PASSWORD", "demo-citoyen-2026")
+# Low bcrypt work factor: the suite hashes hundreds of passwords (D6).
+os.environ["BCRYPT_ROUNDS"] = "4"
+
+from collections.abc import Iterator  # noqa: E402
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import Connection  # noqa: E402
 from sqlalchemy import text  # noqa: E402
+from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
 
 import app.models  # noqa: E402,F401  (registers every table on Base.metadata)
-from app.core.db import Base, SessionLocal, engine  # noqa: E402
+from app.core.db import Base, SessionLocal, engine, get_session  # noqa: E402
 from app.core.security import create_access_token, hash_password  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import Utilisateur  # noqa: E402
@@ -35,37 +46,70 @@ from app.seed.run import run_seed  # noqa: E402
 DEFAULT_PASSWORD = "motdepasse123"
 
 
+def _session_on(connection: Connection) -> Session:
+    """Session bound to the test transaction.
+
+    `create_savepoint` turns every `commit()` into a savepoint release, so the
+    outer transaction stays open and can be rolled back after the test (D7).
+    """
+    factory = sessionmaker(
+        bind=connection,
+        join_transaction_mode="create_savepoint",
+        autoflush=False,
+        expire_on_commit=False,
+    )
+    return factory()
+
+
 @pytest.fixture(scope="session", autouse=True)
-def database_schema():
-    """Create the PostGIS schema once per test session, drop it at the end."""
+def seeded_database():
+    """Create the PostGIS schema and apply the seed once per session (D7)."""
     with engine.begin() as connection:
         connection.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    with SessionLocal() as session:
+        run_seed(session)
     yield
     Base.metadata.drop_all(engine)
 
 
 @pytest.fixture(autouse=True)
-def clean_database(database_schema):
-    """Start every test with empty tables."""
-    tables = ", ".join(table.name for table in Base.metadata.sorted_tables)
-    with engine.begin() as connection:
-        connection.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
-    yield
+def db_connection(seeded_database) -> Iterator[Connection]:
+    """One transaction per test, rolled back at the end.
+
+    The API dependency `get_session` is overridden to use the same connection,
+    so endpoint writes belong to the test transaction and disappear with it.
+    """
+    connection = engine.connect()
+    transaction = connection.begin()
+
+    def _get_test_session() -> Iterator[Session]:
+        with _session_on(connection) as session:
+            yield session
+
+    app.dependency_overrides[get_session] = _get_test_session
+    yield connection
+    app.dependency_overrides.pop(get_session, None)
+    transaction.rollback()
+    connection.close()
 
 
 @pytest.fixture()
-def session():
-    """ORM session bound to the test database."""
-    with SessionLocal() as db:
-        yield db
+def session(db_connection) -> Iterator[Session]:
+    """ORM session bound to the rolled-back test transaction."""
+    session = _session_on(db_connection)
+    yield session
+    session.close()
 
 
 @pytest.fixture()
 def seeded(session):
-    """Session with the full seed applied."""
-    run_seed(session)
+    """Session with the full seed applied.
+
+    The seed is applied once per session (D7); this fixture now only hands over
+    the session, and test writes are rolled back after the test.
+    """
     return session
 
 
