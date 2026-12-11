@@ -9,8 +9,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import (
     auth_router,
+    dashboard_router,
     health_router,
     import_router,
+    interventions_router,
     parameters_router,
     recommendations_router,
     reports_router,
@@ -48,3 +50,5 @@ app.include_router(parameters_router)
 app.include_router(segments_router)
 app.include_router(import_router)
 app.include_router(reports_router)
+app.include_router(interventions_router)
+app.include_router(dashboard_router)
