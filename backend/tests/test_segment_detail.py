@@ -42,8 +42,8 @@ def test_citoyen_gets_the_sheet_without_the_score_number(seeded, session, client
 
     # Score: class and colour only, never the number for a citizen.
     assert set(body["score"]) >= {"classe", "classe_label", "color"}
-    assert "valeur" not in body["score"]
-    assert "lien" not in body["score"]
+    assert body["score"].get("valeur") is None
+    assert body["score"].get("lien") is None
 
     assert body["sources"]
     assert all("demo" in source for source in body["sources"])
@@ -64,8 +64,8 @@ def test_citoyen_never_gets_the_number_after_recompute(seeded, session, client_a
     segment_id = _first_segment_id(session)
     assert client_as("responsable").post("/risk/recompute").status_code == 200
     body = client_as("citoyen").get(f"/segments/{segment_id}").json()
-    assert "valeur" not in body["score"]
-    assert "lien" not in body["score"]
+    assert body["score"].get("valeur") is None
+    assert body["score"].get("lien") is None
     assert body["score"]["color"].startswith("#")
 
 

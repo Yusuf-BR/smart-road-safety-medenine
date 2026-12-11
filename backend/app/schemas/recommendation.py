@@ -60,3 +60,11 @@ class RecommendationPatchIn(BaseModel):
 
     statut: Literal["validee", "rejetee"]
     motif: str | None = Field(default=None, max_length=500)
+
+
+class RecommendationStatusOut(BaseModel):
+    """Answer of PATCH /recommendations/{id}."""
+
+    id: int
+    statut: str
+    valide_par: int | None = None

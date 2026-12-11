@@ -23,7 +23,15 @@ from sqlalchemy.orm import Session
 from app.core.db import get_session
 from app.core.security import require_role
 from app.models import Utilisateur
-from app.schemas.report import ReportStatusIn
+from app.schemas.report import (
+    AlertPage,
+    PhotoDeleteOut,
+    ReportCategoryPage,
+    ReportNoticeOut,
+    ReportOut,
+    ReportPage,
+    ReportStatusIn,
+)
 from app.services import photos
 from app.services import reports as service
 from app.services.report_categories import CATEGORIES, NOTICE
@@ -58,7 +66,11 @@ def _http_error(error: Exception) -> HTTPException:
     return HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
 
 
-@router.get("/reports/categories", summary="Catégories de signalement et familles iRAP")
+@router.get(
+    "/reports/categories",
+    response_model=ReportCategoryPage,
+    summary="Catégories de signalement et familles iRAP",
+)
 def list_categories(
     _: Utilisateur = Depends(authenticated),
 ) -> dict:
@@ -66,7 +78,11 @@ def list_categories(
     return {"items": list(CATEGORIES)}
 
 
-@router.get("/reports/notice", summary="Notice de confidentialité")
+@router.get(
+    "/reports/notice",
+    response_model=ReportNoticeOut,
+    summary="Notice de confidentialité",
+)
 def privacy_notice(
     _: Utilisateur = Depends(authenticated),
 ) -> dict:
@@ -77,6 +93,7 @@ def privacy_notice(
 @router.post(
     "/reports",
     status_code=status.HTTP_201_CREATED,
+    response_model=ReportOut,
     summary="Créer un signalement citoyen",
 )
 def create_report(
@@ -110,7 +127,11 @@ def create_report(
     return item
 
 
-@router.get("/reports/mine", summary="Mes signalements")
+@router.get(
+    "/reports/mine",
+    response_model=ReportPage,
+    summary="Mes signalements",
+)
 def my_reports(
     statut: str | None = Query(None, pattern=STATUTS_SIGNALEMENT_PATTERN),
     limit: int = Query(20, ge=1, le=100),
@@ -125,7 +146,11 @@ def my_reports(
     return {"items": items, "total": total, "limit": limit, "offset": offset}
 
 
-@router.get("/reports", summary="Lister tous les signalements")
+@router.get(
+    "/reports",
+    response_model=ReportPage,
+    summary="Lister tous les signalements",
+)
 def list_reports(
     statut: str | None = Query(None, pattern=STATUTS_SIGNALEMENT_PATTERN),
     route: str | None = None,
@@ -151,7 +176,11 @@ def list_reports(
     return {"items": items, "total": total, "limit": limit, "offset": offset}
 
 
-@router.get("/reports/{report_id}", summary="Détail d'un signalement")
+@router.get(
+    "/reports/{report_id}",
+    response_model=ReportOut,
+    summary="Détail d'un signalement",
+)
 def get_report(
     report_id: int,
     session: Session = Depends(get_session),
@@ -182,7 +211,11 @@ def get_report_photo(
     )
 
 
-@router.patch("/reports/{report_id}/status", summary="Valider ou rejeter un signalement")
+@router.patch(
+    "/reports/{report_id}/status",
+    response_model=ReportOut,
+    summary="Valider ou rejeter un signalement",
+)
 def patch_status(
     report_id: int,
     payload: ReportStatusIn,
@@ -200,7 +233,11 @@ def patch_status(
     return item
 
 
-@router.delete("/reports/{report_id}/photo", summary="Supprimer la photo d'un signalement")
+@router.delete(
+    "/reports/{report_id}/photo",
+    response_model=PhotoDeleteOut,
+    summary="Supprimer la photo d'un signalement",
+)
 def delete_photo(
     report_id: int,
     session: Session = Depends(get_session),
@@ -215,7 +252,11 @@ def delete_photo(
     return result
 
 
-@router.get("/alerts", summary="Lister les alertes de segments")
+@router.get(
+    "/alerts",
+    response_model=AlertPage,
+    summary="Lister les alertes de segments",
+)
 def list_alerts(
     route: str | None = None,
     statut: str | None = Query(None, pattern=STATUTS_ALERTE_PATTERN),

@@ -19,7 +19,14 @@ from sqlalchemy.orm import Session
 from app.core.db import get_session
 from app.core.security import require_role
 from app.models import Utilisateur
-from app.schemas.intervention import InterventionCreateIn, InterventionPatchIn
+from app.schemas.intervention import (
+    AvantApresOut,
+    HistoryPage,
+    InterventionCreateIn,
+    InterventionOut,
+    InterventionPage,
+    InterventionPatchIn,
+)
 from app.services import interventions as service
 
 router = APIRouter(prefix="/interventions", tags=["interventions"])
@@ -77,6 +84,7 @@ def export_csv(
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
+    response_model=InterventionOut,
     summary="Créer une intervention depuis une recommandation validée",
 )
 def create_intervention(
@@ -100,7 +108,7 @@ def create_intervention(
     return item
 
 
-@router.get("", summary="Lister les interventions")
+@router.get("", response_model=InterventionPage, summary="Lister les interventions")
 def list_interventions(
     route: str | None = None,
     statut: str | None = Query(None, pattern=STATUTS_PATTERN),
@@ -126,7 +134,11 @@ def list_interventions(
     return {"items": items, "total": total, "limit": limit, "offset": offset}
 
 
-@router.get("/{intervention_id}", summary="Détail d'une intervention")
+@router.get(
+    "/{intervention_id}",
+    response_model=InterventionOut,
+    summary="Détail d'une intervention",
+)
 def get_intervention(
     intervention_id: int,
     session: Session = Depends(get_session),
@@ -138,7 +150,11 @@ def get_intervention(
     return item
 
 
-@router.get("/{intervention_id}/history", summary="Historique d'une intervention")
+@router.get(
+    "/{intervention_id}/history",
+    response_model=HistoryPage,
+    summary="Historique d'une intervention",
+)
 def get_history(
     intervention_id: int,
     session: Session = Depends(get_session),
@@ -152,6 +168,7 @@ def get_history(
 
 @router.get(
     "/{intervention_id}/avant-apres",
+    response_model=AvantApresOut,
     summary="Étoiles avant/après et score de référence",
 )
 def get_avant_apres(
@@ -167,6 +184,7 @@ def get_avant_apres(
 
 @router.patch(
     "/{intervention_id}",
+    response_model=InterventionOut,
     summary="Modifier une intervention et la faire avancer",
 )
 def update_intervention(

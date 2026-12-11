@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_session
 from app.core.security import require_role
 from app.models import Utilisateur
+from app.schemas.imports import ImportOut
 from app.services import import_attributes as attribute_service
 from app.services import import_segments as import_service
 
@@ -14,7 +15,11 @@ router = APIRouter(prefix="/import", tags=["import"])
 admin_only = require_role("admin")
 
 
-@router.post("/segments", summary="Importer des segments (CSV ou GeoJSON)")
+@router.post(
+    "/segments",
+    response_model=ImportOut,
+    summary="Importer des segments (CSV ou GeoJSON)",
+)
 def import_segments(
     file: UploadFile = File(...),
     source_nom: str = Form(...),
@@ -48,6 +53,7 @@ def import_segments(
 
 @router.post(
     "/segment-attributes",
+    response_model=ImportOut,
     summary="Importer des attributs de segments (CSV ou GeoJSON)",
 )
 def import_segment_attributes(

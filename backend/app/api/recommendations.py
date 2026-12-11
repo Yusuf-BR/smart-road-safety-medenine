@@ -10,6 +10,7 @@ from app.schemas.recommendation import (
     RecommendationGenerateOut,
     RecommendationPageOut,
     RecommendationPatchIn,
+    RecommendationStatusOut,
 )
 from app.services import recommandations as service
 
@@ -63,6 +64,7 @@ def list_recommendations(
 @router.patch(
     "/{recommendation_id}",
     status_code=status.HTTP_200_OK,
+    response_model=RecommendationStatusOut,
     summary="Valider ou rejeter une recommandation",
 )
 def patch_recommendation(

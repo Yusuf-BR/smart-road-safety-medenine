@@ -10,6 +10,13 @@ from sqlalchemy.orm import Session
 from app.core.db import get_session
 from app.core.security import require_role
 from app.models import Utilisateur
+from app.schemas.segments import (
+    LayerPage,
+    MethodologyOut,
+    RoutePage,
+    SegmentCollection,
+    SegmentDetailOut,
+)
 from app.services import segments as segments_service
 from app.services.legend import LAYER_IDS, METHODOLOGY, build_layer_catalog
 from app.services.risk import load_parameters
@@ -19,7 +26,7 @@ router = APIRouter(tags=["segments"])
 authenticated = require_role("admin", "responsable", "citoyen")
 
 
-@router.get("/routes", summary="Lister les axes routiers")
+@router.get("/routes", response_model=RoutePage, summary="Lister les axes routiers")
 def list_routes(
     session: Session = Depends(get_session),
     _: Utilisateur = Depends(authenticated),
@@ -28,7 +35,11 @@ def list_routes(
     return {"items": segments_service.list_routes(session)}
 
 
-@router.get("/segments", summary="Segments en GeoJSON pour une couche")
+@router.get(
+    "/segments",
+    response_model=SegmentCollection,
+    summary="Segments en GeoJSON pour une couche",
+)
 def list_segments(
     route: str | None = None,
     layer: str = Query("score_risque", description="Couche affichée"),
@@ -93,7 +104,11 @@ def export_segments_csv(
     )
 
 
-@router.get("/segments/{segment_id}", summary="Fiche d'un segment")
+@router.get(
+    "/segments/{segment_id}",
+    response_model=SegmentDetailOut,
+    summary="Fiche d'un segment",
+)
 def get_segment(
     segment_id: int,
     session: Session = Depends(get_session),
@@ -107,17 +122,25 @@ def get_segment(
     return detail
 
 
-@router.get("/layers", summary="Couches, légendes et messages d'usage")
+@router.get(
+    "/layers",
+    response_model=LayerPage,
+    summary="Couches, légendes et messages d'usage",
+)
 def list_layers(
     session: Session = Depends(get_session),
     _: Utilisateur = Depends(authenticated),
 ) -> dict:
-    """The five map layers with their legend and usage message (CR-04, CR-06)."""
+    """The seven map layers with their legend and usage message (CR-04, CR-06)."""
     params = load_parameters(session)
     return {"items": build_layer_catalog(session, params)}
 
 
-@router.get("/meta/methodology", summary="Textes méthodologiques de l'interface")
+@router.get(
+    "/meta/methodology",
+    response_model=MethodologyOut,
+    summary="Textes méthodologiques de l'interface",
+)
 def methodology(
     _: Utilisateur = Depends(authenticated),
 ) -> dict:
