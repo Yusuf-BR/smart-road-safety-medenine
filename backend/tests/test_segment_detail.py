@@ -1,11 +1,10 @@
 """GET /segments/{id}: stars, attributes, DEMO flag and score visibility (Prompt 05)."""
 
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
 from app.main import app
 from app.models import Segment
 from app.models.enums import PERIODES, USAGERS
+from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 
 def _first_segment_id(session) -> int:

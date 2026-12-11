@@ -1,8 +1,7 @@
 """100 % explainability: every factor and the mention are returned (AR-09)."""
 
-from sqlalchemy import select
-
 from app.models import Segment
+from sqlalchemy import select
 
 
 def test_detail_contains_every_factor_field_and_the_mention(seeded, client_as, session):

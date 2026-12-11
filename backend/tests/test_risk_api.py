@@ -1,10 +1,9 @@
 """Risk API: roles, idempotency, filters, pagination, sane distribution."""
 
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-
 from app.main import app
 from app.models import Risque, Segment
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
 
 
 def _all_risks(client, **params) -> list[dict]:

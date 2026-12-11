@@ -2,11 +2,10 @@
 
 import hashlib
 
-from sqlalchemy import func, select
-
 from app.models import Etoiles
 from app.services.recommandations import generate_recommendations
 from app.services.risk import compute_all
+from sqlalchemy import func, select
 
 
 def _snapshot(session):

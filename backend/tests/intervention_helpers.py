@@ -1,11 +1,10 @@
 """Helpers for the intervention and dashboard tests (Prompt 07)."""
 
-from sqlalchemy import select
-
 from app.models import Recommandation, Route, Segment, Utilisateur
 from app.services.recommandations import generate_recommendations
 from app.services.recommandations import update_status as validate_recommandation
 from app.services.risk import compute_all
+from sqlalchemy import select
 
 
 def seeded_responsable(session) -> Utilisateur:

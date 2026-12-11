@@ -1,10 +1,9 @@
 """POST /auth/register: citoyen only, no password data in the answer (UT-02)."""
 
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
 from app.main import app
 from app.models import Utilisateur
+from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 BODY = {"nom": "Amine", "email": "Amine@Example.TN", "password": "motdepasse123"}
 

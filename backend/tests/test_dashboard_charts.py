@@ -1,7 +1,7 @@
 """Dashboard charts: five classes, seven categories, four statuses (TB-07, CR-04)."""
 
 from app.services.classification import CLASSES
-from app.services.interventions import STATUTS, STATUT_LABELS
+from app.services.interventions import STATUT_LABELS, STATUTS
 from app.services.report_categories import CATEGORY_KEYS
 from app.services.risk_score import MENTION
 

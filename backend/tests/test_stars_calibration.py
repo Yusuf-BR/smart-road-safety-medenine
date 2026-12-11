@@ -1,8 +1,7 @@
 """Star calibration (CR-02): imported demo rows, within 2 points of the targets."""
 
-from sqlalchemy import text
-
 from app.seed import constants as C
+from sqlalchemy import text
 
 TOLERANCE_POINTS = 2.0
 

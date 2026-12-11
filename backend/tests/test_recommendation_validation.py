@@ -1,12 +1,11 @@
 """CR-11: no recommendation reaches 'validee' without a responsable."""
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-
 from app.main import app
 from app.models import Historique, Recommandation
 from app.services.recommandations import NotResponsable, update_status
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
 
 
 def _prepare(client) -> list[dict]:

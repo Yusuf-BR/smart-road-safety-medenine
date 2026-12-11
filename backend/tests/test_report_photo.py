@@ -4,12 +4,12 @@ import string
 from io import BytesIO
 from pathlib import Path
 
-from fastapi.testclient import TestClient
-from PIL import Image
-
 from app.core.config import settings
 from app.main import app
 from app.models import Signalement
+from fastapi.testclient import TestClient
+from PIL import Image
+
 from tests.report_helpers import (
     jpeg_with_gps,
     make_jpeg,

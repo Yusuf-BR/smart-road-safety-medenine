@@ -1,11 +1,11 @@
 """Optional TB-09: imported stars before/after plus score snapshot."""
 
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
 from app.main import app
 from app.models import Risque
 from app.services.risk_score import MENTION
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+
 from tests.intervention_helpers import (
     create_intervention,
     prepare_validated_recommendations,

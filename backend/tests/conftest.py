@@ -31,20 +31,20 @@ os.environ["BCRYPT_ROUNDS"] = "4"
 # Report photos go to a temporary directory: tests never write into the repo.
 os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="srs-uploads-")
 
-from collections.abc import Iterator  # noqa: E402
+from collections.abc import Iterator
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import Connection  # noqa: E402
-from sqlalchemy import text  # noqa: E402
-from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import Connection
+from sqlalchemy import text
+from sqlalchemy.orm import Session, sessionmaker
 
-import app.models  # noqa: E402,F401  (registers every table on Base.metadata)
-from app.core.db import Base, SessionLocal, engine, get_session  # noqa: E402
-from app.core.security import create_access_token, hash_password  # noqa: E402
-from app.main import app  # noqa: E402
-from app.models import Utilisateur  # noqa: E402
-from app.seed.run import run_seed  # noqa: E402
+import app.models  # registers every table on Base.metadata
+from app.core.db import Base, SessionLocal, engine, get_session
+from app.core.security import create_access_token, hash_password
+from app.main import app
+from app.models import Utilisateur
+from app.seed.run import run_seed
 
 DEFAULT_PASSWORD = "motdepasse123"
 

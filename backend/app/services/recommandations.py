@@ -122,7 +122,11 @@ def generate_recommendations(
             session.add(
                 Recommandation(
                     segment_id=segment.id,
-                    contre_mesure_id=cat_ids.get(hit.contre_mesure_id),
+                    contre_mesure_id=(
+                        cat_ids.get(hit.contre_mesure_id)
+                        if hit.contre_mesure_id is not None
+                        else None
+                    ),
                     regle=hit.regle,
                     justification=hit.justification,
                     statut="proposee",

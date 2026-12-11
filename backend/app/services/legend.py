@@ -307,17 +307,20 @@ def _source_payload(source: SourceDonnee | None, fallback_nom: str) -> dict:
 
 
 def build_layer_catalog(session: Session, params: dict) -> list[dict]:
-    """The five layers with title, description, source, legend and message."""
+    """The seven layers with title, description, source, legend and message."""
     sources = {source.id: source for source in session.scalars(select(SourceDonnee))}
     star_source_id = session.scalar(select(Etoiles.source_id).limit(1))
     attribute_source_id = session.scalar(select(SegmentAttribut.source_id).limit(1))
     segment_source_id = session.scalar(select(Segment.source_id).limit(1))
 
+    def _source_for(source_id: int | None) -> SourceDonnee | None:
+        return sources.get(source_id) if source_id is not None else None
+
     source_by_layer = {
-        "etoiles_occupant": sources.get(star_source_id),
-        "densite_risque": sources.get(attribute_source_id),
-        "risque_collectif": sources.get(attribute_source_id),
-        "vitesse_v85": sources.get(segment_source_id),
+        "etoiles_occupant": _source_for(star_source_id),
+        "densite_risque": _source_for(attribute_source_id),
+        "risque_collectif": _source_for(attribute_source_id),
+        "vitesse_v85": _source_for(segment_source_id),
         "score_risque": None,
         "signalements": None,
         "interventions": None,

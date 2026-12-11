@@ -2,11 +2,10 @@
 
 import hashlib
 
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-
 from app.main import app
 from app.models import Etoiles, Historique, Segment, SegmentAttribut
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
 
 CSV_HEADER = (
     "id,route_code,pk_debut,pk_fin,vitesse_limite,v85,"

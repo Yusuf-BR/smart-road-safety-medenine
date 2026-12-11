@@ -71,9 +71,9 @@ def create_user(
             acteur_id=admin.id,
         )
     except auth_service.EmailAlreadyUsed as error:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(error))
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
     except auth_service.InvalidInput as error:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
 
 
 @router.patch("/{user_id}", response_model=UserPublic, summary="Modifier un utilisateur")
@@ -89,9 +89,9 @@ def update_user(
             session, user_id, admin.id, role=payload.role, actif=payload.actif
         )
     except auth_service.UserNotFound as error:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error))
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
     except auth_service.SelfModification as error:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(error))
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
 
 
 @router.post(
@@ -111,6 +111,6 @@ def reset_password(
             session, user_id, payload.new_password, admin.id
         )
     except auth_service.UserNotFound as error:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error))
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
     except auth_service.InvalidInput as error:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error

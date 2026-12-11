@@ -4,11 +4,10 @@ Every login success and failure writes a `historique` row. No password and no
 token may appear in any stored value.
 """
 
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
 from app.main import app
 from app.models import Historique
+from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 PASSWORD = "demo-admin-2026"
 

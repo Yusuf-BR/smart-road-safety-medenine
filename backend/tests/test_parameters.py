@@ -1,10 +1,9 @@
 """Parameter checks (CR-07): expected values, versioned, history on change."""
 
-from sqlalchemy import func, select
-
 from app.models import Historique, Parametre
 from app.seed import constants as C
 from app.services.parametres import get_parametre, get_valeur, set_parametre
+from sqlalchemy import func, select
 
 
 def test_every_expected_parameter_is_seeded(seeded):
@@ -25,11 +24,13 @@ def test_economic_values(seeded):
 
 
 def test_score_weights_sum_to_100(seeded):
-    weights = [
-        int(get_valeur(seeded, cle))
-        for cle in C.PARAMETRES
-        if cle.startswith("poids_")
-    ]
+    weights = []
+    for cle in C.PARAMETRES:
+        if not cle.startswith("poids_"):
+            continue
+        value = get_valeur(seeded, cle)
+        assert value is not None
+        weights.append(int(value))
     assert sum(weights) == 100
 
 
@@ -38,6 +39,7 @@ def test_change_creates_a_new_version_and_a_history_row(seeded):
     seeded.commit()
 
     row = get_parametre(seeded, "taux_actualisation_pct")
+    assert row is not None
     assert row.version == 2
     assert row.valeur == "10"
     # The old version is still there (history is kept).

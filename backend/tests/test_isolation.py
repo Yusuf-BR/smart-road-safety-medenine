@@ -5,12 +5,11 @@ test of each pair asserts an absolute state (seed only, no marker), so it holds
 whatever the order is, including a shuffled run.
 """
 
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-
 from app.main import app
 from app.models import Utilisateur
 from app.seed.users_seed import DEMO_USERS
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
 
 MARKER_EMAIL = "fuite@example.tn"
 API_MARKER_EMAIL = "fuite-api@example.tn"

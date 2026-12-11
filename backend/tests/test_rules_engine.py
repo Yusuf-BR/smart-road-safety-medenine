@@ -1,7 +1,6 @@
 """RG-01..RG-12: positive and negative cases, justifications, countermeasures."""
 
 import pytest
-
 from app.seed import constants as C
 from app.services.recommendation_rules import (
     RULE_COUNTERMEASURES,

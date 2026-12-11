@@ -1,0 +1,13 @@
+target-version = "py312"
+line-length = 100
+
+[lint]
+select = ["E", "F", "I", "B", "C4", "BLE", "PYI", "RUF100"]
+# B008 is the FastAPI idiom: Depends()/File()/Form() in argument defaults.
+# E501 is not enforced: the project keeps some long French messages one per line.
+ignore = ["B008", "C416", "E501"]
+
+[lint.per-file-ignores]
+# Environment variables must be set before the app imports in these two files.
+"backend/tests/conftest.py" = ["E402", "I001"]
+"backend/scripts/export_openapi.py" = ["E402", "I001"]

@@ -2,8 +2,6 @@
 
 import hashlib
 
-from sqlalchemy import func, select
-
 from app.models import (
     Etoiles,
     Historique,
@@ -16,6 +14,7 @@ from app.models import (
     Utilisateur,
 )
 from app.seed.demo_activity import MARKER_ENTITY, MARKER_ID, run_demo_activity
+from sqlalchemy import func, select
 
 
 def _base_counts(session) -> dict:

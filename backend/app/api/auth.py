@@ -30,9 +30,9 @@ def register(payload: RegisterIn, session: Session = Depends(get_session)) -> Ut
     try:
         return auth_service.register_citoyen(session, payload.nom, payload.email, payload.password)
     except auth_service.EmailAlreadyUsed as error:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(error))
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
     except auth_service.InvalidInput as error:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
 
 
 @router.post("/login", response_model=TokenResponse, summary="Se connecter")
@@ -45,7 +45,7 @@ def login(payload: LoginIn, session: Session = Depends(get_session)) -> TokenRes
             status.HTTP_401_UNAUTHORIZED,
             "Identifiants invalides.",
             headers={"WWW-Authenticate": "Bearer"},
-        )
+        ) from None
     token = create_access_token(user.id, user.role)
     return TokenResponse(
         access_token=token,
@@ -80,4 +80,4 @@ def update_me(
             new_password=payload.new_password,
         )
     except auth_service.InvalidInput as error:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error

@@ -1,8 +1,8 @@
 """Intervention workflow: strict status order, roles and closing (TB-03, TB-04)."""
 
+from app.main import app
 from fastapi.testclient import TestClient
 
-from app.main import app
 from tests.intervention_helpers import (
     create_intervention,
     prepare_validated_recommendations,

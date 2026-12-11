@@ -1,11 +1,10 @@
 """UT-06: self-service profile update (name and password)."""
 
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
 from app.core.security import create_access_token
 from app.main import app
 from app.models import Historique
+from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 DEFAULT_PASSWORD = "motdepasse123"
 

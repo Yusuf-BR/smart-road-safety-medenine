@@ -2,13 +2,13 @@
 
 from time import perf_counter
 
-from fastapi.testclient import TestClient
-from sqlalchemy import distinct, func, select
-
 from app.main import app
 from app.models import Intervention, Recommandation, Risque, Route, Segment, Signalement
 from app.services.interventions import STATUTS
 from app.services.risk_score import MENTION
+from fastapi.testclient import TestClient
+from sqlalchemy import distinct, func, select
+
 from tests.intervention_helpers import (
     advance,
     create_intervention,

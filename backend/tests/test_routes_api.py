@@ -1,10 +1,9 @@
 """GET /routes: six axes with counts consistent with the database (Prompt 05)."""
 
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-
 from app.main import app
 from app.models import Route, Segment
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
 
 EXPECTED_AXES = {"RN1", "RN19", "RL941", "RR108", "RR117", "RR118"}
 

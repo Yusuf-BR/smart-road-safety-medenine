@@ -2,9 +2,6 @@
 
 import hashlib
 
-from fastapi.testclient import TestClient
-from sqlalchemy import func, select
-
 from app.main import app
 from app.models import (
     Etoiles,
@@ -14,6 +11,8 @@ from app.models import (
     SegmentAttribut,
     SourceDonnee,
 )
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
 
 ATTRIBUTE_HEADER = (
     "segment_code,obstacle_lateral_lt5m,courbe_vitesse_gt80,accotement_non_revetu,"

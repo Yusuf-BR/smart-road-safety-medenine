@@ -33,7 +33,7 @@ def get_valeur(session: Session, cle: str) -> str | None:
 
 
 def set_parametre(
-    session: Session, cle: str, valeur: str | int | float, utilisateur_id: int | None = None
+    session: Session, cle: str, valeur: str | float, utilisateur_id: int | None = None
 ) -> Parametre:
     """Create a new version of a parameter and log it in `historique`."""
     current = get_parametre(session, cle)

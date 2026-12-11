@@ -1,9 +1,8 @@
 """Catalogue checks (CR-08): the database matches Annex A exactly."""
 
-from sqlalchemy import select
-
 from app.models import ContreMesure
 from app.seed.catalogue import read_catalogue
+from sqlalchemy import select
 
 
 def test_catalogue_has_33_rows(seeded):

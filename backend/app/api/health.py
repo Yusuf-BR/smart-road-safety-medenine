@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -17,7 +18,7 @@ def health(session: Session = Depends(get_session)) -> HealthResponse:
     database = "ok"
     try:
         session.execute(text("SELECT 1"))
-    except Exception:  # pragma: no cover - only when the database is down
+    except SQLAlchemyError:  # pragma: no cover - only when the database is down
         database = "indisponible"
     return HealthResponse(
         status="ok", database=database, app=settings.app_name, version=settings.app_version

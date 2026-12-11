@@ -7,12 +7,11 @@ allowed on the score itself: only the qualitative order is frozen.
 """
 
 import pytest
-from sqlalchemy import func, select
-
 from app.models import Recommandation, Risque, Route, Segment, SegmentAttribut
 from app.seed import constants as C
 from app.services.recommandations import generate_recommendations
 from app.services.risk import compute_all
+from sqlalchemy import func, select
 
 
 @pytest.fixture()

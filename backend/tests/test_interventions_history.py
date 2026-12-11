@@ -1,8 +1,8 @@
 """Intervention history endpoint and journal rows (TB-05)."""
 
+from app.main import app
 from fastapi.testclient import TestClient
 
-from app.main import app
 from tests.intervention_helpers import (
     create_intervention,
     prepare_validated_recommendations,

@@ -1,10 +1,9 @@
 """UT-07: admin-assisted password reset (no e-mail service in version 1)."""
 
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
 from app.main import app
 from app.models import Historique
+from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 
 def test_admin_resets_a_password(seeded, session, client_as, make_user):

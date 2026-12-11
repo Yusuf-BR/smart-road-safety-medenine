@@ -1,9 +1,8 @@
 """POST /auth/login and GET /auth/me (UT-03)."""
 
-from fastapi.testclient import TestClient
-
 from app.core.security import decode_token
 from app.main import app
+from fastapi.testclient import TestClient
 
 
 def test_login_success_returns_a_token(seeded):

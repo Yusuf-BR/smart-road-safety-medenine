@@ -1,8 +1,7 @@
 """Schema checks: tables, WGS84 geometry, GiST index."""
 
-from sqlalchemy import text
-
 from app.core.db import engine
+from sqlalchemy import text
 
 EXPECTED_TABLES = {
     "utilisateur",
@@ -25,7 +24,7 @@ EXPECTED_TABLES = {
 
 def _rows(sql: str, **params) -> list:
     with engine.connect() as connection:
-        return connection.execute(text(sql), params).all()
+        return list(connection.execute(text(sql), params).all())
 
 
 def test_all_tables_exist():

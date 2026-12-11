@@ -1,7 +1,6 @@
 """Indicative cost per catalogue unit (AR-10)."""
 
 import pytest
-
 from app.services.recommendation_rules import estimate_cost
 
 

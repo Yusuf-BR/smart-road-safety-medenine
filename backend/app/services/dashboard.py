@@ -23,7 +23,7 @@ from app.models import (
     SourceDonnee,
 )
 from app.services.classification import CLASSES
-from app.services.interventions import STATUTS, STATUT_LABELS
+from app.services.interventions import STATUT_LABELS, STATUTS
 from app.services.report_categories import CATEGORIES
 from app.services.risk_score import MENTION
 

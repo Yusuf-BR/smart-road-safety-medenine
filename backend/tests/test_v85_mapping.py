@@ -5,9 +5,8 @@ edit to the speed data is visible.
 """
 
 import pytest
-from sqlalchemy import select
-
 from app.models import Route, Segment
+from sqlalchemy import select
 
 EXPECTED = {
     "RN1": {75},  # Hassi Amor measured at 75; Gabès–Médenine reuses 75 (D5)

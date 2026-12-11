@@ -1,14 +1,13 @@
 """Five risk classes, boundaries and colours (CR-04, D1)."""
 
 import pytest
-
+from app.seed import constants as C
 from app.services.classification import (
     CLASSES,
     bounds_from_params,
     class_metadata,
     classify_score,
 )
-from app.seed import constants as C
 
 
 @pytest.mark.parametrize(

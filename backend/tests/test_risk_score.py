@@ -1,29 +1,31 @@
 """The weighted score: weights, redistribution, explainability (CR-03, CR-04)."""
 
-import pytest
+from dataclasses import replace
+from typing import Any
 
+import pytest
 from app.seed import constants as C
 from app.services.risk_score import MENTION, RiskInputs, compute_score
 
 PARAMS = {key: float(value) for key, value in C.PARAMETRES.items()}
 
+BASE_INPUTS = RiskInputs(
+    vitesse_limite=50,
+    vitesse_v85=70,
+    etoiles_occupant_avant=3,
+    densite_accidents_fsi_km_an=5.0,
+    nb_signalements_valides=1,
+    obstacle_lateral_lt5m=True,
+    glissiere_queue_de_carpe=False,
+    courbe_vitesse_gt80=False,
+    carrefour_t_tag_droite=True,
+    traversee_pieton_m=10.0,
+    pieton_sans_trottoir_gt40=False,
+)
 
-def _all_available(**overrides) -> RiskInputs:
-    base = dict(
-        vitesse_limite=50,
-        vitesse_v85=70,
-        etoiles_occupant_avant=3,
-        densite_accidents_fsi_km_an=5.0,
-        nb_signalements_valides=1,
-        obstacle_lateral_lt5m=True,
-        glissiere_queue_de_carpe=False,
-        courbe_vitesse_gt80=False,
-        carrefour_t_tag_droite=True,
-        traversee_pieton_m=10.0,
-        pieton_sans_trottoir_gt40=False,
-    )
-    base.update(overrides)
-    return RiskInputs(**base)
+
+def _all_available(**overrides: Any) -> RiskInputs:
+    return replace(BASE_INPUTS, **overrides)
 
 
 def test_nominal_weights_sum_to_100():

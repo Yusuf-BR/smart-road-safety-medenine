@@ -2,9 +2,8 @@
 
 from decimal import Decimal
 
-from sqlalchemy import func, select
-
 from app.models import PlanReferenceIrap
+from sqlalchemy import func, select
 
 EXPECTED_COST = Decimal("9780228")
 EXPECTED_PV = Decimal("70951222")

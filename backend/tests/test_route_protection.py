@@ -6,9 +6,8 @@ no unprotected route can reach production silently. Only the listed public
 routes (health, documentation, register, login) are allowed to be open.
 """
 
-from fastapi.routing import APIRoute
-
 from app.main import app
+from fastapi.routing import APIRoute
 
 # Paths that are public by design.
 WHITELIST = {
@@ -53,7 +52,7 @@ def test_every_non_public_route_requires_a_role():
         if route.path in WHITELIST:
             continue
         if not _required_roles(route):
-            unprotected.append(f"{sorted(route.methods)} {route.path}")
+            unprotected.append(f"{sorted(route.methods or set())} {route.path}")
     assert not unprotected, f"routes without require_role: {unprotected}"
 
 

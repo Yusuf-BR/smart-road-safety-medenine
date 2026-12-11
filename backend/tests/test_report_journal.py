@@ -1,8 +1,8 @@
 """Every report action writes one history row, never tokens or file contents."""
 
+from app.models import Historique
 from sqlalchemy import select
 
-from app.models import Historique
 from tests.report_helpers import make_jpeg, post_report, segment_midpoint
 
 
