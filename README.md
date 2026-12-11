@@ -176,3 +176,40 @@ docker compose exec -T api python -m app.seed.demo_activity
 
 It runs through the real services, is idempotent, and is kept out of the base
 seed so pytest stays clean.
+
+## Frontend handoff
+
+The backend is consumed through a typed contract:
+
+- `docs/openapi.json` — committed OpenAPI schema;
+- `frontend/src/api/generated.ts` — generated TypeScript types
+  (`openapi-typescript`);
+- `frontend/src/api/generated-client.ts` — typed `openapi-fetch` client with
+  Bearer injection and 401 handling;
+- `docs/postman_collection.json` — Postman collection; the login request saves
+  the `token` collection variable;
+- `docs/api.md` — the API guide (flows, conventions, regeneration).
+
+After pulling, install the new frontend dependencies once:
+
+```bash
+cd frontend && npm install
+```
+
+Regenerate after a backend API change (from the repository root):
+
+```bash
+# OpenAPI schema (PowerShell: pipe to `Set-Content -Encoding utf8 docs/openapi.json`)
+docker compose exec -T api python scripts/export_openapi.py > docs/openapi.json
+
+# TypeScript types
+cd frontend && npm run generate:api && npm run typecheck
+
+# Postman collection
+cd .. && npx --yes openapi-to-postmanv2 -s docs/openapi.json -o docs/postman_collection.json -p
+python backend/scripts/finalize_postman.py
+```
+
+`backend/tests/test_openapi_contract.py` fails if a main endpoint loses its
+typed response model, or if the committed OpenAPI / TypeScript / Postman
+artifacts are missing.
