@@ -1,22 +1,28 @@
 /**
- * Authentication state shared by the app: current user, login, logout, roles.
- * The token itself lives in the API client (localStorage).
+ * Authentication state shared by the app: current user, login, register,
+ * profile update, logout and roles. The token lives in `api/client.ts`.
  */
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import {
-  clearSession,
-  getMe,
-  getToken,
-  login as loginRequest,
-  setToken,
-} from "../api/client";
+import { api } from "../api/generated-client";
+import { SESSION_ENDED_EVENT, clearSession, getToken, setToken } from "../api/client";
+import { ApiError, messageFromError } from "../api/errors";
 import type { Role, User } from "../api/types";
+
+export interface ProfileChanges {
+  nom?: string;
+  current_password?: string;
+  new_password?: string;
+}
 
 interface AuthContextValue {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  /** Log in and return the user, so the caller can redirect by role. */
+  login: (email: string, password: string) => Promise<User>;
+  /** Create a citizen account, then log in. */
+  register: (nom: string, email: string, password: string) => Promise<User>;
+  updateProfile: (changes: ProfileChanges) => Promise<void>;
   logout: () => void;
   hasRole: (...roles: Role[]) => boolean;
 }
@@ -34,11 +40,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
-    getMe()
-      .then((current) => {
-        if (active) setUser(current);
+    api
+      .GET("/auth/me")
+      .then(({ data }) => {
+        if (!active) return;
+        if (data) setUser(data);
+        else clearSession();
       })
-      .catch(() => clearSession())
+      .catch(() => {
+        // Server unreachable: keep the token, the user can retry later.
+      })
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -47,23 +58,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const value = useMemo<AuthContextValue>(
-    () => ({
+  // A 401 or a logout anywhere in the app ends the session here too.
+  useEffect(() => {
+    const onSessionEnded = () => setUser(null);
+    window.addEventListener(SESSION_ENDED_EVENT, onSessionEnded);
+    return () => window.removeEventListener(SESSION_ENDED_EVENT, onSessionEnded);
+  }, []);
+
+  const value = useMemo<AuthContextValue>(() => {
+    async function login(email: string, password: string): Promise<User> {
+      const { data, error } = await api.POST("/auth/login", { body: { email, password } });
+      if (!data) throw new ApiError(messageFromError(error, "Connexion impossible."));
+      setToken(data.access_token);
+      const me = await api.GET("/auth/me");
+      if (!me.data) {
+        clearSession();
+        throw new ApiError("Impossible de charger votre compte.");
+      }
+      setUser(me.data);
+      return me.data;
+    }
+
+    return {
       user,
       loading,
-      login: async (email: string, password: string) => {
-        const token = await loginRequest(email, password);
-        setToken(token.access_token);
-        setUser(await getMe());
+      login,
+      register: async (nom, email, password) => {
+        const { error, response } = await api.POST("/auth/register", {
+          body: { nom, email, password },
+        });
+        if (!response.ok) throw new ApiError(messageFromError(error, "Inscription impossible."));
+        return login(email, password);
       },
-      logout: () => {
-        clearSession();
-        setUser(null);
+      updateProfile: async (changes) => {
+        const { data, error } = await api.PATCH("/auth/me", { body: changes });
+        if (!data) throw new ApiError(messageFromError(error, "Mise à jour impossible."));
+        setUser(data);
       },
-      hasRole: (...roles: Role[]) => user !== null && roles.includes(user.role),
-    }),
-    [user, loading],
-  );
+      logout: () => clearSession(),
+      hasRole: (...roles) => user !== null && roles.includes(user.role),
+    };
+  }, [user, loading]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

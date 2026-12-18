@@ -1,9 +1,20 @@
-/** Home page: empty shell for now. The map and dashboard arrive later. */
+import { useAuth } from "../auth/AuthContext";
+import { ROLE_LABELS } from "../auth/roles";
+
+/** Home page: placeholder until the map arrives (step 2). */
 export function Home() {
+  const { user } = useAuth();
   return (
-    <section>
+    <section className="card">
       <h1>Accueil</h1>
-      <p>La carte des segments et le tableau de bord seront ajoutés dans les prochaines étapes.</p>
+      {user ? (
+        <p>
+          Connecté en tant que <strong>{user.nom}</strong> ({ROLE_LABELS[user.role]}).
+        </p>
+      ) : (
+        <p>Connectez-vous pour accéder à la plateforme.</p>
+      )}
+      <p>La carte des segments sera ajoutée à l'étape suivante.</p>
     </section>
   );
 }
