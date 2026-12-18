@@ -46,3 +46,129 @@ body {
   width: 100%;
   margin: 0 auto;
 }
+
+/* ---- Navigation ---- */
+.app-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.app-nav a {
+  color: #cfe0f1;
+  text-decoration: none;
+}
+
+.app-nav a.active {
+  color: #ffffff;
+  font-weight: 600;
+  border-bottom: 2px solid #f0b429;
+}
+
+.user-badge {
+  font-size: 0.85rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #f0b429;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
+
+/* ---- Cards and forms ---- */
+.card {
+  background: #ffffff;
+  border: 1px solid #d9e0e7;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.narrow {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+form label {
+  display: block;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+form input {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #aab6c3;
+  border-radius: 6px;
+  font: inherit;
+}
+
+form input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #f0b429;
+  outline-offset: 2px;
+}
+
+fieldset {
+  border: 1px solid #d9e0e7;
+  border-radius: 6px;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem 0;
+}
+
+button[type="submit"] {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  background: #12314f;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button[type="submit"]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.form-error {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #d62728;
+  background: #fdecec;
+  color: #8a1c1c;
+}
+
+.form-success {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #2e9e4f;
+  background: #e9f7ee;
+  color: #1d6b35;
+}
+
+.profile-info dt {
+  font-size: 0.85rem;
+  color: #5b6877;
+}
+
+.profile-info dd {
+  margin: 0 0 0.75rem;
+  font-weight: 500;
+}
