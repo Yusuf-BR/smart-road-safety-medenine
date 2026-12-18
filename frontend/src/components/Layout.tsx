@@ -44,7 +44,7 @@ export function Layout() {
           </Link>
           <nav className="app-nav" aria-label="Navigation principale">
             <NavLink to="/" end>
-              Accueil
+              Carte
             </NavLink>
             {user ? (
               <>

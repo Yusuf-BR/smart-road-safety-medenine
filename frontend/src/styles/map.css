@@ -1,0 +1,223 @@
+/* Map page and segment sheet. Kept apart from index.css to avoid merge conflicts. */
+.map-page {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.map-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.map-panel {
+  background: #ffffff;
+  border: 1px solid #d9e0e7;
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  margin: 0;
+}
+
+.map-panel h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.map-wrapper {
+  position: relative;
+  height: 68vh;
+  min-height: 420px;
+  border: 1px solid #d9e0e7;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.map-wrapper .leaflet-container {
+  height: 100%;
+  width: 100%;
+}
+
+.map-loading {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1000;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: #12314f;
+  color: #ffffff;
+  font-size: 0.85rem;
+}
+
+.radio-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  cursor: pointer;
+}
+
+.filter-row {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-weight: 500;
+}
+
+.filter-row select {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.45rem;
+  border: 1px solid #aab6c3;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.secondary-button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #12314f;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #12314f;
+  font: inherit;
+  cursor: pointer;
+}
+
+.secondary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.legend-list {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+
+.legend-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 0.45rem;
+}
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.3rem;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+.legend-list .swatch {
+  margin-top: 0.15rem;
+}
+
+.muted {
+  color: #5b6877;
+  font-size: 0.85rem;
+}
+
+.usage-message {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #12314f;
+  background: #eef3f8;
+  font-size: 0.9rem;
+}
+
+.score-mention {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid #f0b429;
+  background: #fff8e6;
+  font-weight: 500;
+}
+
+.note-box {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #d9e0e7;
+  border-radius: 6px;
+  background: #f7f9fb;
+}
+
+.segment-info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.segment-info dt {
+  color: #5b6877;
+}
+
+.segment-info dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* Segment sheet */
+.detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.two-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.attribute-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.attribute-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #eef1f4;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-scroll th,
+.table-scroll td {
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid #eef1f4;
+  text-align: left;
+}
+
+@media (max-width: 900px) {
+  .map-page {
+    grid-template-columns: 1fr;
+  }
+
+  .map-sidebar {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .map-wrapper {
+    height: 55vh;
+  }
+}

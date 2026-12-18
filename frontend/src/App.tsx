@@ -2,10 +2,11 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { Layout } from "./components/Layout";
-import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
+import { MapPage } from "./pages/MapPage";
 import { Profile } from "./pages/Profile";
 import { Register } from "./pages/Register";
+import { SegmentDetail } from "./pages/SegmentDetail";
 
 /** Application shell. Add each new page here, wrapped in ProtectedRoute. */
 export function App() {
@@ -18,7 +19,15 @@ export function App() {
               index
               element={
                 <ProtectedRoute>
-                  <Home />
+                  <MapPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="segments/:id"
+              element={
+                <ProtectedRoute>
+                  <SegmentDetail />
                 </ProtectedRoute>
               }
             />
