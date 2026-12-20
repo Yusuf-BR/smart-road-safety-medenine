@@ -365,3 +365,83 @@ export const RulerIcon = (p: IconProps) => (
     <path d="m17.5 15.5 2-2" />
   </Svg>
 );
+
+export const SeatbeltIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="4.5" r="2.3" />
+    <path d="M5.5 21v-6.5a6.5 6.5 0 0 1 13 0V21" />
+    <path d="M7.5 10.5 18 18" />
+  </Svg>
+);
+
+export const HelmetIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3.5 16a8.5 8.5 0 0 1 17 0v3h-9.5l-1.5-3z" />
+    <path d="M12 7.5V12h8.5" />
+  </Svg>
+);
+
+export const PedestrianIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="4.2" r="2" />
+    <path d="M12 8v6" />
+    <path d="M7.5 11 12 8l4.5 3" />
+    <path d="m12 14-3.2 7" />
+    <path d="m12 14 3.2 7" />
+  </Svg>
+);
+
+export const LightbulbIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+    <path d="M9 18h6" />
+    <path d="M10 22h4" />
+  </Svg>
+);
+
+export const TrendingIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3" y="14" width="4" height="7" />
+    <rect x="10" y="10" width="4" height="11" />
+    <rect x="17" y="6" width="4" height="15" />
+    <polyline points="3 9 9 4 13 7 20 2" />
+  </Svg>
+);
+
+export const MapFoldIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+    <line x1="8" y1="2" x2="8" y2="18" />
+    <line x1="16" y1="6" x2="16" y2="22" />
+  </Svg>
+);
+
+export const HighwayIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 21 7 3" />
+    <path d="M9.5 21 10.5 3" />
+    <path d="M14.5 21 13.5 3" />
+    <path d="M21 21 17 3" />
+  </Svg>
+);
+
+export const FacebookIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+  </Svg>
+);
+
+export const YoutubeIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
+    <path d="m10 15 5-3-5-3z" />
+  </Svg>
+);
+
+export const LinkedinIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+    <rect x="2" y="9" width="4" height="12" />
+    <circle cx="4" cy="4" r="2" />
+  </Svg>
+);

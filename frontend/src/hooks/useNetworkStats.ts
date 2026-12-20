@@ -3,6 +3,8 @@ import { api } from "../api/generated-client";
 import type { SegmentProps } from "../api/types";
 
 export interface NetworkStats {
+  /** Number of road axes. */
+  axes: number | null;
   /** Number of segments of the network. */
   segments: number | null;
   /** Share of the network length rated 3 stars or more (occupants), in percent. */
@@ -12,11 +14,21 @@ export interface NetworkStats {
 }
 
 /** Figures of the strip under the map. Everything comes from the API. */
-export function useNetworkStats(isStaff: boolean): NetworkStats {
-  const [stats, setStats] = useState<NetworkStats>({ segments: null, share3Stars: null, reports: null });
+export function useNetworkStats(isStaff: boolean, enabled = true): NetworkStats {
+  const [stats, setStats] = useState<NetworkStats>({ axes: null, segments: null, share3Stars: null, reports: null });
 
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
+
+    api
+      .GET("/routes")
+      .then(({ data }) => {
+        if (active && data) setStats((previous) => ({ ...previous, axes: data.items.length }));
+      })
+      .catch(() => {
+        // The page shows its own figure when this one is unavailable.
+      });
 
     // Stars layer: gives the number of segments and the length-weighted share at 3 stars or more.
     api
@@ -58,7 +70,7 @@ export function useNetworkStats(isStaff: boolean): NetworkStats {
     return () => {
       active = false;
     };
-  }, [isStaff]);
+  }, [isStaff, enabled]);
 
   return stats;
 }

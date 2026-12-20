@@ -23,7 +23,7 @@ export function Layout() {
       <header className="site-header">
         <div className="site-bar">
           <div className="brand-group">
-            <Link to="/" className="brand" aria-label="Smart Road Safety, Médenine : accueil">
+            <Link to="/accueil" className="brand" aria-label="Smart Road Safety, Médenine : accueil">
               <ShieldMark size={44} />
               <span className="brand-text">
                 <strong>SMART ROAD SAFETY</strong>
@@ -43,10 +43,10 @@ export function Layout() {
             </span>
           </div>
           <nav className="site-nav" aria-label="Navigation principale">
-            <NavLink to="/" end className="nav-link">
+            <Link to="/login" state={{ from: "/" }} className="nav-link">
               <PinIcon size={20} />
               <span>Carte</span>
-            </NavLink>
+            </Link>
             <NavLink to="/a-propos" className="nav-link">
               <InfoIcon size={20} />
               <span>À propos</span>

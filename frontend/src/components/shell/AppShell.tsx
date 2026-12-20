@@ -116,7 +116,7 @@ export function AppShell() {
       <div className="shell-main">
         <header className="shell-top">
           <nav className="tabs" aria-label="Navigation principale">
-            <Link to="/" className="tab">
+            <Link to="/accueil" className="tab">
               <HomeIcon size={22} />
               <span>Accueil</span>
             </Link>

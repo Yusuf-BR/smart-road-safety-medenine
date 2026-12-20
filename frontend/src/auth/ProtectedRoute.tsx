@@ -18,7 +18,9 @@ export function ProtectedRoute({ roles, children }: ProtectedRouteProps) {
   }
   if (user === null) {
     // Remember where the user wanted to go, to come back after login.
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    // The root address shows the home page to visitors; other pages ask to sign in.
+    const target = location.pathname === "/" ? "/accueil" : "/login";
+    return <Navigate to={target} replace state={{ from: location.pathname }} />;
   }
   if (roles !== undefined && !hasRole(...roles)) {
     return (

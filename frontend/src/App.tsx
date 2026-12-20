@@ -4,6 +4,8 @@ import { AuthProvider } from "./auth/AuthContext";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { Layout } from "./components/Layout";
 import { AppShell } from "./components/shell/AppShell";
+import { ComingSoon } from "./pages/ComingSoon";
+import { Home } from "./pages/Home";
 import { About, Privacy, Terms } from "./pages/Info";
 import { Login } from "./pages/Login";
 import { MapPage } from "./pages/MapPage";
@@ -24,6 +26,7 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route path="accueil" element={<Home />} />
           <Route element={<Layout />}>
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
@@ -32,6 +35,7 @@ export function App() {
             <Route path="a-propos" element={<About />} />
             <Route path="conditions" element={<Terms />} />
             <Route path="confidentialite" element={<Privacy />} />
+            <Route path="bientot/:slug" element={<ComingSoon />} />
           </Route>
           <Route
             element={
