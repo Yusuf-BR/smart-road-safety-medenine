@@ -4,6 +4,8 @@ import { messageFromException } from "../api/errors";
 import { useAuth } from "../auth/AuthContext";
 import type { ProfileChanges } from "../auth/AuthContext";
 import { ROLE_LABELS } from "../auth/roles";
+import { PasswordField } from "../components/PasswordField";
+import { Alert, Badge, initials } from "../components/ui";
 
 export function Profile() {
   const { user, updateProfile } = useAuth();
@@ -49,54 +51,53 @@ export function Profile() {
   }
 
   return (
-    <section className="card narrow">
-      <h1>Mon profil</h1>
-      <dl className="profile-info">
-        <dt>Adresse e-mail</dt>
-        <dd>{user.email}</dd>
-        <dt>Rôle</dt>
-        <dd>{ROLE_LABELS[user.role]}</dd>
-      </dl>
-      <form onSubmit={onSubmit} noValidate>
-        <label>
-          Nom complet
-          <input value={nom} onChange={(e) => setNom(e.target.value)} required />
-        </label>
-        <fieldset>
-          <legend>Changer le mot de passe (facultatif)</legend>
-          <label>
-            Mot de passe actuel
-            <input
-              type="password"
-              autoComplete="current-password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-            />
-          </label>
-          <label>
-            Nouveau mot de passe
-            <input
-              type="password"
-              autoComplete="new-password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-            />
-          </label>
-        </fieldset>
-        {error && (
-          <p role="alert" className="form-error">
-            {error}
-          </p>
-        )}
-        {success && (
-          <p role="status" className="form-success">
-            {success}
-          </p>
-        )}
-        <button type="submit" disabled={submitting}>
-          {submitting ? "Enregistrement…" : "Enregistrer"}
+    <div className="profile-page">
+      <header className="profile-head">
+        <span className="avatar avatar-lg" aria-hidden="true">
+          {initials(user.nom)}
+        </span>
+        <div>
+          <h1>{user.nom}</h1>
+          <p className="muted">{user.email}</p>
+        </div>
+        <Badge tone="accent">{ROLE_LABELS[user.role]}</Badge>
+      </header>
+
+      <form onSubmit={onSubmit} noValidate className="panel">
+        <h2>Informations personnelles</h2>
+        <div className="field">
+          <label htmlFor="profile-nom">Nom complet</label>
+          <input id="profile-nom" className="input" value={nom} onChange={(e) => setNom(e.target.value)} required />
+        </div>
+        <div className="field">
+          <label htmlFor="profile-email">Adresse e-mail</label>
+          <input id="profile-email" className="input" value={user.email} disabled />
+          <p className="field-hint">L'adresse e-mail ne peut pas être modifiée ici.</p>
+        </div>
+
+        <h2>Mot de passe</h2>
+        <p className="field-hint">Laissez ces champs vides pour garder votre mot de passe actuel.</p>
+        <PasswordField
+          label="Mot de passe actuel"
+          autoComplete="current-password"
+          value={currentPassword}
+          onChange={setCurrentPassword}
+        />
+        <PasswordField
+          label="Nouveau mot de passe"
+          autoComplete="new-password"
+          value={newPassword}
+          onChange={setNewPassword}
+          hint="8 caractères minimum."
+        />
+
+        {error && <Alert variant="error">{error}</Alert>}
+        {success && <Alert variant="success">{success}</Alert>}
+        <button type="submit" className="btn btn-primary" disabled={submitting}>
+          {submitting && <span className="spinner" aria-hidden="true" />}
+          {submitting ? "Enregistrement…" : "Enregistrer les modifications"}
         </button>
       </form>
-    </section>
+    </div>
   );
 }

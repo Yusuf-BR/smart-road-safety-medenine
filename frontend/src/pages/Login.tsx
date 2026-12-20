@@ -4,6 +4,10 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { messageFromException } from "../api/errors";
 import { useAuth } from "../auth/AuthContext";
 import { ROLE_HOME } from "../auth/roles";
+import { AuthShell } from "../components/AuthShell";
+import { AuthField } from "../components/auth/AuthField";
+import { ArrowRightIcon, LockIcon, LogInIcon, MailIcon, UserIcon } from "../components/icons";
+import { Alert } from "../components/ui";
 
 export function Login() {
   const { user, login } = useAuth();
@@ -34,41 +38,46 @@ export function Login() {
   }
 
   return (
-    <section className="card narrow">
-      <h1>Connexion</h1>
+    <AuthShell
+      title="Connexion"
+      subtitle="Accédez à la carte et au suivi de la sécurité routière."
+      icon={<UserIcon size={34} />}
+      communityText="Retrouvez la carte du réseau, vos signalements et le suivi des interventions à Médenine."
+      footer={
+        <>
+          Pas encore de compte ?{" "}
+          <Link to="/register">
+            Créer un compte <ArrowRightIcon size={16} />
+          </Link>
+        </>
+      }
+    >
       <form onSubmit={onSubmit} noValidate>
-        <label>
-          Adresse e-mail
-          <input
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          Mot de passe
-          <input
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
-        {error && (
-          <p role="alert" className="form-error">
-            {error}
-          </p>
-        )}
-        <button type="submit" disabled={submitting || !email || !password}>
-          {submitting ? "Connexion…" : "Se connecter"}
+        <AuthField
+          label="Adresse e-mail"
+          type="email"
+          icon={<MailIcon size={20} />}
+          autoComplete="email"
+          value={email}
+          onChange={setEmail}
+          required
+        />
+        <AuthField
+          label="Mot de passe"
+          type="password"
+          icon={<LockIcon size={20} />}
+          autoComplete="current-password"
+          value={password}
+          onChange={setPassword}
+          required
+        />
+        {error && <Alert variant="error">{error}</Alert>}
+        <button type="submit" className="abtn" disabled={submitting || !email || !password}>
+          {submitting ? <span className="spinner" aria-hidden="true" /> : <LogInIcon size={22} />}
+          <span>{submitting ? "Connexion…" : "Se connecter"}</span>
+          {!submitting && <ArrowRightIcon size={22} />}
         </button>
       </form>
-      <p>
-        Pas encore de compte ? <Link to="/register">Créer un compte citoyen</Link>
-      </p>
-    </section>
+    </AuthShell>
   );
 }

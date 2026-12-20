@@ -18,22 +18,29 @@ export function MapFilters(props: MapFiltersProps) {
   const hasFilter = route !== "" || classe !== "" || visibleOnly;
 
   return (
-    <section className="map-panel" aria-label="Filtres">
+    <section className="side-section" aria-label="Filtres">
       <h2>Filtres</h2>
-      <label className="filter-row">
-        Axe routier
-        <select value={route} onChange={(e) => props.onRouteChange(e.target.value)}>
+      <div className="field">
+        <label htmlFor="filter-route">Axe routier</label>
+        <select
+          id="filter-route"
+          className="input"
+          value={route}
+          onChange={(e) => props.onRouteChange(e.target.value)}
+        >
           <option value="">Tous les axes</option>
           {routes.map((item) => (
             <option key={item.code} value={item.code}>
-              {item.code} — {item.nom}
+              {item.code}, {item.nom}
             </option>
           ))}
         </select>
-      </label>
-      <label className="filter-row">
-        Classe
+      </div>
+      <div className="field">
+        <label htmlFor="filter-classe">Classe</label>
         <select
+          id="filter-classe"
+          className="input"
           value={classe}
           onChange={(e) => props.onClasseChange(e.target.value === "" ? "" : Number(e.target.value))}
         >
@@ -44,8 +51,8 @@ export function MapFilters(props: MapFiltersProps) {
             </option>
           ))}
         </select>
-      </label>
-      <label className="radio-row">
+      </div>
+      <label className="check-row">
         <input
           type="checkbox"
           checked={visibleOnly}
@@ -53,7 +60,7 @@ export function MapFilters(props: MapFiltersProps) {
         />
         <span>Seulement la zone visible de la carte</span>
       </label>
-      <button type="button" className="secondary-button" onClick={props.onReset} disabled={!hasFilter}>
+      <button type="button" className="btn btn-secondary btn-sm" onClick={props.onReset} disabled={!hasFilter}>
         Réinitialiser les filtres
       </button>
     </section>

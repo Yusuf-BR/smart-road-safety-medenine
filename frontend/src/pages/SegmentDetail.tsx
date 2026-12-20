@@ -3,30 +3,34 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api/generated-client";
 import { messageFromError, messageFromException } from "../api/errors";
 import type { Layer, SegmentDetail as SegmentDetailData } from "../api/types";
+import { ArrowLeftIcon, CheckIcon, CloseIcon } from "../components/icons";
+import { BOOLEAN_ATTRIBUTES } from "../domain/attributes";
 import { ScoreMention } from "../components/ScoreMention";
 import { NO_DATA_COLOR } from "../components/map/Legend";
+import { Alert, Badge } from "../components/ui";
+import "../styles/map.css";
 
-type Attributes = NonNullable<SegmentDetailData["attributs"]>;
-type BooleanKey = Exclude<
-  keyof Attributes,
-  "source" | "traversee_pieton_m" | "densite_accidents_fsi_km_an" | "risque_collectif"
->;
+function Stars({ count }: { count: number }) {
+  return (
+    <span className="stars" role="img" aria-label={`${count} étoile${count > 1 ? "s" : ""} sur 5`}>
+      {"★".repeat(count)}
+      <span className="stars-off">{"★".repeat(Math.max(0, 5 - count))}</span>
+    </span>
+  );
+}
 
-const BOOLEAN_ATTRIBUTES: { key: BooleanKey; label: string }[] = [
-  { key: "obstacle_lateral_lt5m", label: "Obstacle latéral à moins de 5 m" },
-  { key: "courbe_vitesse_gt80", label: "Courbe abordée à plus de 80 km/h" },
-  { key: "accotement_non_revetu", label: "Accotement non revêtu" },
-  { key: "glissiere_queue_de_carpe", label: "Extrémité de glissière en queue de carpe" },
-  { key: "carrefour_T_tag_droite", label: "Carrefour en T avec tourne-à-gauche depuis la droite" },
-  { key: "pieton_sans_trottoir_gt40", label: "Piétons exposés à plus de 40 km/h sans trottoir" },
-  { key: "zone_urbaine_etroite", label: "Zone urbaine étroite" },
-  { key: "marquage_degrade", label: "Marquage ou signalisation dégradés" },
-  { key: "passage_pieton_non_eclaire", label: "Passage piéton non éclairé" },
-  { key: "route_3_voies_illisible", label: "Route à 3 voies illisible" },
-];
-
-function stars(count: number): string {
-  return "★".repeat(count) + "☆".repeat(Math.max(0, 5 - count));
+function DetailSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Chargement de la fiche">
+      <div className="skeleton" style={{ height: 44, width: "55%" }} />
+      <div className="kpi-grid" style={{ marginTop: 16 }}>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="skeleton" style={{ height: 76 }} />
+        ))}
+      </div>
+      <div className="skeleton" style={{ height: 220, marginTop: 16 }} />
+    </div>
+  );
 }
 
 /** Segment sheet: stars per user, attributes, sources and score class (CR-02, CR-03, CR-06, CR-09). */
@@ -67,165 +71,203 @@ export function SegmentDetail() {
     };
   }, [id]);
 
-  if (loading) return <p>Chargement de la fiche…</p>;
+  const backLink = (
+    <Link to="/" className="back-link">
+      <ArrowLeftIcon /> Retour à la carte
+    </Link>
+  );
+
+  if (loading) {
+    return (
+      <div className="detail-page">
+        {backLink}
+        <DetailSkeleton />
+      </div>
+    );
+  }
   if (error || !segment) {
     return (
-      <section className="card">
-        <p role="alert" className="form-error">
-          {error ?? "Segment introuvable."}
-        </p>
-        <Link to="/">← Retour à la carte</Link>
-      </section>
+      <div className="detail-page">
+        {backLink}
+        <Alert variant="error">{error ?? "Segment introuvable."}</Alert>
+      </div>
     );
   }
 
   const attributes = segment.attributs;
   const messageOf = (layerId: string) => layers.find((layer) => layer.id === layerId)?.message_usage;
+  const hasScoreValue = segment.score.valeur !== null && segment.score.valeur !== undefined;
 
   return (
     <div className="detail-page">
-      <p>
-        <Link to="/">← Retour à la carte</Link>
-      </p>
-      <h1>
-        {segment.route} · PK {segment.pk_debut} → {segment.pk_fin}
-      </h1>
-      {segment.donnees_demo && (
-        <p className="note-box" role="note">
-          Données de démonstration.
-        </p>
-      )}
+      {backLink}
 
-      <section className="card">
-        <h2>Caractéristiques</h2>
-        <dl className="segment-info">
-          <dt>Code</dt>
-          <dd>{segment.code}</dd>
-          <dt>Longueur</dt>
-          <dd>
-            {Math.round(segment.longueur_m)} m{segment.segmente_100m ? " (segment de 100 m)" : ""}
-          </dd>
-          <dt>Vitesse limite</dt>
-          <dd>{segment.vitesse_limite} km/h</dd>
-          <dt>V85</dt>
-          <dd>{segment.v85} km/h</dd>
-          <dt>Vitesse retenue</dt>
-          <dd>{segment.vitesse_retenue ?? "—"} km/h</dd>
-        </dl>
-      </section>
-
-      <section className="card">
-        <h2>Indicateur d'aide à la décision</h2>
-        <p>
+      <header className="detail-head">
+        <div>
+          <h1>
+            {segment.route}, du PK {segment.pk_debut} au PK {segment.pk_fin}
+          </h1>
+          <p className="muted">
+            Segment {segment.code}
+            {segment.donnees_demo && (
+              <>
+                {" "}
+                <Badge>Données de démonstration</Badge>
+              </>
+            )}
+          </p>
+        </div>
+        <div className="score-pill">
           <span
-            className="swatch"
+            className="swatch swatch-lg"
             style={{ background: segment.score.color ?? NO_DATA_COLOR }}
             aria-hidden="true"
           />
-          <strong>{segment.score.classe_label}</strong>
-          {segment.score.valeur !== null && segment.score.valeur !== undefined && (
-            <> — {segment.score.valeur} / 100</>
-          )}
-        </p>
-        <ScoreMention />
-      </section>
-
-      <section className="card">
-        <h2>Star Rating (importé)</h2>
-        <p className="muted">Valeurs importées de VIDA, en lecture seule : la plateforme ne les recalcule jamais.</p>
-        {segment.stars.length === 0 ? (
-          <p>Aucun Star Rating importé pour ce segment.</p>
-        ) : (
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Usager</th>
-                  <th>Période</th>
-                  <th>Étoiles</th>
-                  <th>Source</th>
-                </tr>
-              </thead>
-              <tbody>
-                {segment.stars.map((row) => (
-                  <tr key={`${row.usager}-${row.periode}`}>
-                    <td>{row.usager}</td>
-                    <td>{row.periode}</td>
-                    <td>
-                      <span aria-label={`${row.nombre_etoiles} étoiles`}>{stars(row.nombre_etoiles)}</span>
-                    </td>
-                    <td>{row.source_donnee?.nom ?? row.source}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div>
+            <strong>{segment.score.classe_label}</strong>
+            <small>{hasScoreValue ? `${segment.score.valeur} sur 100` : "Indicateur d'aide à la décision"}</small>
           </div>
-        )}
-      </section>
+        </div>
+      </header>
+      <ScoreMention />
 
-      <section className="card">
-        <h2>Attributs de l'infrastructure</h2>
-        {attributes ? (
-          <>
-            <ul className="attribute-list">
-              {BOOLEAN_ATTRIBUTES.map(({ key, label }) => (
-                <li key={key}>
-                  <span>{label}</span>
-                  <strong>{attributes[key] ? "Oui" : "Non"}</strong>
-                </li>
-              ))}
-              <li>
-                <span>Traversée piétonne</span>
-                <strong>
-                  {attributes.traversee_pieton_m !== null && attributes.traversee_pieton_m !== undefined
-                    ? `${attributes.traversee_pieton_m} m`
-                    : "—"}
-                </strong>
-              </li>
-            </ul>
-            {attributes.source && (
-              <p className="muted">
-                Source : {attributes.source.nom}
-                {attributes.source.demo ? " (démo)" : ""}
-              </p>
+      <dl className="kpi-grid">
+        <div className="kpi">
+          <dt>Longueur</dt>
+          <dd>
+            {Math.round(segment.longueur_m)} <span>m</span>
+          </dd>
+        </div>
+        <div className="kpi">
+          <dt>Vitesse limite</dt>
+          <dd>
+            {segment.vitesse_limite} <span>km/h</span>
+          </dd>
+        </div>
+        <div className="kpi">
+          <dt>V85</dt>
+          <dd>
+            {segment.v85} <span>km/h</span>
+          </dd>
+        </div>
+        <div className="kpi">
+          <dt>Vitesse retenue</dt>
+          <dd>
+            {segment.vitesse_retenue ?? "—"} <span>km/h</span>
+          </dd>
+        </div>
+      </dl>
+
+      <div className="detail-columns">
+        <div className="detail-col">
+          <section className="panel">
+            <h2>Star Rating importé</h2>
+            <p className="muted small">
+              Valeurs importées de VIDA, en lecture seule. La plateforme ne les recalcule jamais.
+            </p>
+            {segment.stars.length === 0 ? (
+              <p>Aucun Star Rating importé pour ce segment.</p>
+            ) : (
+              <div className="table-scroll">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Usager</th>
+                      <th scope="col">Période</th>
+                      <th scope="col">Étoiles</th>
+                      <th scope="col">Source</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {segment.stars.map((row) => (
+                      <tr key={`${row.usager}-${row.periode}`}>
+                        <td>{row.usager}</td>
+                        <td>{row.periode}</td>
+                        <td>
+                          <Stars count={row.nombre_etoiles} />
+                        </td>
+                        <td>{row.source_donnee?.nom ?? row.source}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
-          </>
-        ) : (
-          <p>Aucun attribut importé pour ce segment.</p>
-        )}
-      </section>
-
-      {attributes && (
-        <div className="two-columns">
-          <section className="card">
-            <h2>Densité de risque (infrastructure)</h2>
-            <p>
-              <strong>{attributes.densite_accidents_fsi_km_an}</strong> F&amp;SI/km/an
-            </p>
-            {messageOf("densite_risque") && <p className="usage-message">{messageOf("densite_risque")}</p>}
           </section>
-          <section className="card">
-            <h2>Risque collectif (comportement)</h2>
-            <p>
-              <strong>{attributes.risque_collectif}</strong>
-            </p>
-            {messageOf("risque_collectif") && <p className="usage-message">{messageOf("risque_collectif")}</p>}
+
+          <section className="panel">
+            <h2>Attributs de l'infrastructure</h2>
+            {attributes ? (
+              <>
+                <ul className="attr-grid">
+                  {BOOLEAN_ATTRIBUTES.map(({ key, label }) => {
+                    const present = Boolean(attributes[key]);
+                    return (
+                      <li key={key} className={present ? "attr is-present" : "attr"}>
+                        <span className="attr-icon" aria-hidden="true">
+                          {present ? <CheckIcon size={14} /> : <CloseIcon size={14} />}
+                        </span>
+                        <span>{label}</span>
+                        <strong>{present ? "Oui" : "Non"}</strong>
+                      </li>
+                    );
+                  })}
+                  <li className="attr attr-wide">
+                    <span>Largeur de traversée piétonne</span>
+                    <strong>
+                      {attributes.traversee_pieton_m !== null && attributes.traversee_pieton_m !== undefined
+                        ? `${attributes.traversee_pieton_m} m`
+                        : "Non renseignée"}
+                    </strong>
+                  </li>
+                </ul>
+                {attributes.source && (
+                  <p className="muted small">
+                    Source : {attributes.source.nom}
+                    {attributes.source.demo ? " (démo)" : ""}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p>Aucun attribut importé pour ce segment.</p>
+            )}
           </section>
         </div>
-      )}
 
-      <section className="card">
-        <h2>Sources des données</h2>
-        <ul>
-          {segment.sources.map((source) => (
-            <li key={`${source.nom}-${source.version}`}>
-              {source.nom} — version {source.version}
-              {source.date ? ` (${source.date})` : ""}
-              {source.demo ? " · démo" : ""}
-            </li>
-          ))}
-        </ul>
-      </section>
+        <div className="detail-col">
+          {attributes && (
+            <>
+              <section className="panel">
+                <h2>Densité de risque (infrastructure)</h2>
+                <p className="metric">
+                  {attributes.densite_accidents_fsi_km_an} <span>F&amp;SI/km/an</span>
+                </p>
+                {messageOf("densite_risque") && <p className="usage-message">{messageOf("densite_risque")}</p>}
+              </section>
+              <section className="panel">
+                <h2>Risque collectif (comportement)</h2>
+                <p className="metric">{attributes.risque_collectif}</p>
+                {messageOf("risque_collectif") && <p className="usage-message">{messageOf("risque_collectif")}</p>}
+              </section>
+            </>
+          )}
+          <section className="panel">
+            <h2>Sources des données</h2>
+            <ul className="source-list">
+              {segment.sources.map((source) => (
+                <li key={`${source.nom}-${source.version}`}>
+                  <strong>{source.nom}</strong>
+                  <span className="muted small">
+                    Version {source.version}
+                    {source.date ? `, ${source.date}` : ""}
+                    {source.demo ? ", démonstration" : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

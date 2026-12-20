@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { Layout } from "./components/Layout";
+import { About, Privacy, Terms } from "./pages/Info";
 import { Login } from "./pages/Login";
 import { MapPage } from "./pages/MapPage";
 import { Profile } from "./pages/Profile";
@@ -31,6 +32,9 @@ export function App() {
                 </ProtectedRoute>
               }
             />
+            <Route path="a-propos" element={<About />} />
+            <Route path="conditions" element={<Terms />} />
+            <Route path="confidentialite" element={<Privacy />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             <Route

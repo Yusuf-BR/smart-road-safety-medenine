@@ -1,4 +1,5 @@
 import { useMethodology } from "../hooks/useMethodology";
+import { WarningIcon } from "./icons";
 
 /**
  * CR-03: the mention that must appear wherever a risk score is shown.
@@ -9,8 +10,9 @@ export function ScoreMention() {
   if (!methodology) return null;
   const text = methodology.mention;
   return (
-    <p className="score-mention" role="note">
-      ⚠ {text.charAt(0).toUpperCase() + text.slice(1)}.
+    <p className="callout" role="note">
+      <WarningIcon size={18} />
+      <span>{text.charAt(0).toUpperCase() + text.slice(1)}.</span>
     </p>
   );
 }

@@ -9,19 +9,15 @@ export const NO_DATA_COLOR = "#9AA5B1";
  */
 export function Legend({ layer }: { layer: Layer }) {
   return (
-    <section className="map-panel" aria-label="Légende">
-      <h2>{layer.nom}</h2>
-      <p>{layer.description}</p>
-      <p className="usage-message" role="note">
-        {layer.message_usage}
-      </p>
+    <section className="side-section" aria-label="Légende">
+      <h2>Légende</h2>
+      <p className="legend-description">{layer.description}</p>
       <ul className="legend-list">
         {layer.legend.map((item) => (
           <li key={item.classe_index}>
             <span className="swatch" style={{ background: item.color }} aria-hidden="true" />
             <span>
               <strong>{item.label}</strong>
-              <br />
               <small>{item.meaning}</small>
             </span>
           </li>
@@ -30,13 +26,15 @@ export function Legend({ layer }: { layer: Layer }) {
           <span className="swatch" style={{ background: NO_DATA_COLOR }} aria-hidden="true" />
           <span>
             <strong>Non calculé</strong>
-            <br />
             <small>Aucune valeur pour ce segment</small>
           </span>
         </li>
       </ul>
+      <p className="usage-message" role="note">
+        {layer.message_usage}
+      </p>
       {layer.source && (
-        <p className="muted">
+        <p className="muted small">
           Source : {layer.source.nom}
           {layer.source.demo ? " (données de démonstration)" : ""}
         </p>
