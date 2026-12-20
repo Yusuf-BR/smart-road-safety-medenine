@@ -4,35 +4,34 @@ import * as L from "leaflet";
 import type { LatLngTuple } from "leaflet";
 import type { Feature, GeoJsonObject } from "geojson";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  GeoJSON,
-  LayersControl,
-  MapContainer,
-  Marker,
-  ScaleControl,
-  TileLayer,
-  useMap,
-  useMapEvents,
-} from "react-leaflet";
+import { GeoJSON, MapContainer, Marker, ScaleControl, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { api } from "../api/generated-client";
 import { saveBlob } from "../api/download";
 import { ApiError, messageFromError, messageFromException } from "../api/errors";
 import type { Layer, RouteItem, SegmentCollection, SegmentProps } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
-import { CloseIcon, DownloadIcon, FilterIcon } from "../components/icons";
+import { CrosshairIcon, MinusIcon, PlusIcon, ShieldCheckIcon } from "../components/icons";
+import { isDark, NO_DATA_COLOR } from "../components/map/colors";
+import { DetailsPanel } from "../components/map/DetailsPanel";
+import { FilterPanel } from "../components/map/FilterPanel";
 import { geometryToLatLngs, routeLabelPoints } from "../components/map/geometry";
-import { Legend, NO_DATA_COLOR } from "../components/map/Legend";
-import { LayerSelector } from "../components/map/LayerSelector";
-import { MapFilters } from "../components/map/MapFilters";
-import { SegmentDetailsPanel } from "../components/map/SegmentDetailsPanel";
-import { ScoreMention } from "../components/ScoreMention";
+import { KpiStrip } from "../components/map/KpiStrip";
+import { LayerPanel } from "../components/map/LayerPanel";
+import { LegendOverlay } from "../components/map/LegendOverlay";
 import { Alert } from "../components/ui";
-import { useMethodology } from "../hooks/useMethodology";
+import { useNetworkStats } from "../hooks/useNetworkStats";
 
 const MEDENINE_CENTER: LatLngTuple = [33.35, 10.5];
-/** Reference point of the governorate capital, shown like a landmark on the map. */
-const MEDENINE_CITY: LatLngTuple = [33.3549, 10.5055];
 const DEFAULT_LAYER = "score_risque";
+
+/** Landmarks of the governorate, shown as labels (reference points, not data). */
+const MEDENINE_CITY: LatLngTuple = [33.3549, 10.5055];
+const PLACES: { name: string; position: LatLngTuple }[] = [
+  { name: "Beni Khedache", position: [33.2494, 10.2269] },
+  { name: "Djerba", position: [33.8756, 10.8575] },
+  { name: "Zarzis", position: [33.5037, 11.112] },
+  { name: "Tataouine", position: [32.9297, 10.4518] },
+];
 
 interface Selection {
   props: SegmentProps;
@@ -54,13 +53,6 @@ function escapeHtml(text: string): string {
     .replace(/"/g, "&quot;");
 }
 
-/** True for very dark colours (the "noir" class), which need a light outline. */
-function isDark(hex: string | null | undefined): boolean {
-  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return false;
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.25;
-}
-
 /** Line of one segment: its class colour, thicker when selected or hovered. */
 function lineStyle(props: SegmentProps | undefined, selected: boolean, hovered = false): L.PathOptions {
   return {
@@ -72,21 +64,10 @@ function lineStyle(props: SegmentProps | undefined, selected: boolean, hovered =
   };
 }
 
-const cityIcon = L.divIcon({
-  className: "city-label",
-  html: '<span class="city-dot"></span><span class="city-name">Médenine</span>',
-  iconSize: [0, 0],
-  iconAnchor: [0, 0],
-});
+const labelIcon = (className: string, html: string) =>
+  L.divIcon({ className, html, iconSize: [0, 0], iconAnchor: [0, 0] });
 
-function routeIcon(code: string): L.DivIcon {
-  return L.divIcon({
-    className: "route-label",
-    html: `<span class="route-label-inner"><span class="route-label-pill">${escapeHtml(code)}</span><span class="route-label-pin"></span></span>`,
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-  });
-}
+const cityIcon = labelIcon("city-label", '<span class="city-tag"><i class="city-pin"></i>Médenine</span>');
 
 /** One clickable label per road axis, like the axis names of a road map. */
 function RouteLabels({ collection, onSelect }: { collection: SegmentCollection | null; onSelect: (code: string) => void }) {
@@ -97,7 +78,7 @@ function RouteLabels({ collection, onSelect }: { collection: SegmentCollection |
         <Marker
           key={code}
           position={position}
-          icon={routeIcon(code)}
+          icon={labelIcon("route-label", `<span class="route-tag">${escapeHtml(code)}</span>`)}
           title={`Afficher uniquement l'axe ${code}`}
           eventHandlers={{ click: () => onSelect(code) }}
         />
@@ -129,16 +110,42 @@ function BoundsReporter({ onChange }: { onChange: (bbox: string) => void }) {
   return null;
 }
 
+/** Zoom buttons and "recentre on the network" button, top left of the map. */
+function MapControls({ onRecenter }: { onRecenter: () => void }) {
+  const map = useMap();
+  const box = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (box.current) {
+      L.DomEvent.disableClickPropagation(box.current);
+      L.DomEvent.disableScrollPropagation(box.current);
+    }
+  }, []);
+  return (
+    <div className="ck-controls" ref={box}>
+      <button type="button" onClick={() => map.zoomIn()} aria-label="Zoom avant">
+        <PlusIcon size={20} />
+      </button>
+      <button type="button" onClick={() => map.zoomOut()} aria-label="Zoom arrière">
+        <MinusIcon size={20} />
+      </button>
+      <button type="button" onClick={onRecenter} aria-label="Recentrer sur le réseau">
+        <CrosshairIcon size={20} />
+      </button>
+    </div>
+  );
+}
+
 export function MapPage() {
   const { hasRole } = useAuth();
   const isStaff = hasRole("admin", "responsable");
-  const methodology = useMethodology();
+  const stats = useNetworkStats(isStaff);
 
   const [layers, setLayers] = useState<Layer[]>([]);
   const [routes, setRoutes] = useState<RouteItem[]>([]);
   const [layerId, setLayerId] = useState(DEFAULT_LAYER);
   const [route, setRoute] = useState("");
   const [classe, setClasse] = useState<number | "">("");
+  const [minLevel, setMinLevel] = useState<number | "">("");
   const [visibleOnly, setVisibleOnly] = useState(false);
   const [bbox, setBbox] = useState<string | null>(null);
 
@@ -146,22 +153,31 @@ export function MapPage() {
   const [dataVersion, setDataVersion] = useState(0);
   const [fitToken, setFitToken] = useState(0);
   const [selected, setSelected] = useState<Selection | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(true);
 
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // On narrow screens the side panel starts folded so the map is visible first.
-  const [panelOpen, setPanelOpen] = useState(() => !window.matchMedia("(max-width: 1000px)").matches);
 
   const requestId = useRef(0);
   const shouldFit = useRef(true);
-  const detailsRef = useRef<HTMLElement | null>(null);
   const selectedIdRef = useRef<number | null>(null);
   selectedIdRef.current = selected?.props.id ?? null;
 
   const layer = layers.find((item) => item.id === layerId) ?? null;
+  const scoreLegend = layers.find((item) => item.id === DEFAULT_LAYER)?.legend ?? [];
   const bboxFilter = visibleOnly ? bbox : null;
-  const segmentCount = collection?.features.length ?? 0;
+
+  // "Niveau de risque" keeps the segments of a class at or above the chosen one.
+  const shown = useMemo<SegmentCollection | null>(() => {
+    if (!collection || minLevel === "") return collection;
+    const features = collection.features.filter((feature) => {
+      const value = (feature.properties as SegmentProps).classe;
+      return typeof value === "number" && value >= minLevel;
+    });
+    return { ...collection, features } as SegmentCollection;
+  }, [collection, minLevel]);
+  const segmentCount = shown?.features.length ?? 0;
 
   // Layers (with legends) and axes are loaded once.
   useEffect(() => {
@@ -187,7 +203,7 @@ export function MapPage() {
     };
   }, []);
 
-  // Segments are reloaded whenever the layer or a filter changes.
+  // Segments are reloaded whenever the layer or a server-side filter changes.
   useEffect(() => {
     if (layers.length === 0) return;
     const current = ++requestId.current;
@@ -220,13 +236,6 @@ export function MapPage() {
       .catch((exception) => current === requestId.current && setError(messageFromException(exception)))
       .finally(() => current === requestId.current && setLoading(false));
   }, [layers, layerId, route, classe, bboxFilter]);
-
-  // When the details panel sits under the map, bring it into view after a click.
-  useEffect(() => {
-    if (selected && window.matchMedia("(max-width: 1279px)").matches) {
-      detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  }, [selected?.props.id]);
 
   const styleFeature = useCallback(
     (feature?: Feature) => {
@@ -282,13 +291,17 @@ export function MapPage() {
       mouseout: (event) => {
         (event.target as L.Path).setStyle(lineStyle(props, selectedIdRef.current === props.id));
       },
-      click: () => setSelected({ props, positions: geometryToLatLngs(feature.geometry) }),
+      click: () => {
+        setSelected({ props, positions: geometryToLatLngs(feature.geometry) });
+        setDetailsOpen(true);
+      },
     });
   }, []);
 
   function changeLayer(id: string) {
     setLayerId(id);
     setClasse(""); // class numbers belong to one layer's legend
+    setMinLevel("");
     setSelected(null);
   }
 
@@ -301,6 +314,7 @@ export function MapPage() {
   function resetFilters() {
     setRoute("");
     setClasse("");
+    setMinLevel("");
     setVisibleOnly(false);
     shouldFit.current = true;
   }
@@ -329,195 +343,137 @@ export function MapPage() {
     }
   }
 
-  const classeLabel = layer?.legend.find((item) => item.classe_index === classe)?.label;
-  const hasFilter = route !== "" || classe !== "" || visibleOnly;
-
   return (
-    <div className="map-page">
-      <div className="map-toolbar">
-        <div className="map-toolbar-title">
-          <h1>{layer?.nom ?? "Carte du réseau routier"}</h1>
-          <p role="status" className="muted">
+    <div className="ck">
+      <aside className="ck-left" aria-label="Couches et filtres">
+        {layers.length > 0 && layer ? (
+          <>
+            <LayerPanel layers={layers} value={layerId} onChange={changeLayer} />
+            <FilterPanel
+              routes={routes}
+              layer={layer}
+              route={route}
+              classe={classe}
+              minLevel={minLevel}
+              visibleOnly={visibleOnly}
+              exporting={exporting}
+              canExport={isStaff}
+              onRouteChange={changeRoute}
+              onClasseChange={setClasse}
+              onMinLevelChange={setMinLevel}
+              onVisibleOnlyChange={setVisibleOnly}
+              onReset={resetFilters}
+              onExport={exportCsv}
+            />
+          </>
+        ) : (
+          !error && (
+            <div aria-busy="true" aria-label="Chargement des couches">
+              <div className="skeleton" style={{ height: "17em" }} />
+              <div className="skeleton" style={{ height: "19em", marginTop: ".7em" }} />
+            </div>
+          )
+        )}
+      </aside>
+
+      <section className="ck-center" aria-label="Carte">
+        <div className="ck-title">
+          <span className="ck-title-icon" aria-hidden="true">
+            <ShieldCheckIcon size={30} />
+          </span>
+          <h1>Analyse du risque – Volet infrastructure du Système Sûr</h1>
+        </div>
+
+        {error && <Alert variant="error">{error}</Alert>}
+
+        <div className="ck-map">
+          <div className="ck-frame">
+          <MapContainer center={MEDENINE_CENTER} zoom={9} scrollWheelZoom zoomControl={false} attributionControl={false}>
+            <TileLayer
+              className="tiles-satellite"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              maxNativeZoom={18}
+              maxZoom={19}
+            />
+            <ScaleControl position="bottomright" imperial={false} />
+            {shown && (
+              <>
+                <GeoJSON
+                  key={`glow-${dataVersion}-${minLevel}`}
+                  data={shown as unknown as GeoJsonObject}
+                  style={glowStyle}
+                  interactive={false}
+                />
+                <GeoJSON
+                  key={`casing-${dataVersion}-${minLevel}`}
+                  data={shown as unknown as GeoJsonObject}
+                  style={casingStyle}
+                  interactive={false}
+                />
+                <GeoJSON
+                  key={`line-${dataVersion}-${minLevel}`}
+                  data={shown as unknown as GeoJsonObject}
+                  style={styleFeature}
+                  onEachFeature={onEachFeature}
+                />
+                <RouteLabels collection={shown} onSelect={changeRoute} />
+              </>
+            )}
+            {PLACES.map((place) => (
+              <Marker
+                key={place.name}
+                position={place.position}
+                icon={labelIcon("place-label", `<span class="place-tag">${escapeHtml(place.name)}</span>`)}
+                interactive={false}
+                keyboard={false}
+              />
+            ))}
+            <Marker position={MEDENINE_CITY} icon={cityIcon} interactive={false} keyboard={false} />
+            <MapControls onRecenter={() => setFitToken((token) => token + 1)} />
+            <FitBounds collection={shown} token={fitToken} />
+            <BoundsReporter onChange={setBbox} />
+          </MapContainer>
+
+          <p className="ck-status" role="status">
             {loading ? (
               <>
                 <span className="spinner" aria-hidden="true" /> Chargement des segments
               </>
-            ) : collection ? (
+            ) : shown ? (
               segmentCount === 0 ? (
-                "Aucun segment affiché"
+                "Aucun segment ne correspond à ces filtres"
               ) : (
                 `${segmentCount} segment${segmentCount > 1 ? "s" : ""} affiché${segmentCount > 1 ? "s" : ""}`
               )
             ) : null}
           </p>
-        </div>
-        {hasFilter && (
-          <ul className="chips" aria-label="Filtres actifs">
-            {route && (
-              <li>
-                <button type="button" className="chip" onClick={() => changeRoute("")}>
-                  Axe {route} <CloseIcon size={14} />
-                  <span className="sr-only">Retirer le filtre</span>
-                </button>
-              </li>
-            )}
-            {classe !== "" && (
-              <li>
-                <button type="button" className="chip" onClick={() => setClasse("")}>
-                  {classeLabel ?? `Classe ${classe}`} <CloseIcon size={14} />
-                  <span className="sr-only">Retirer le filtre</span>
-                </button>
-              </li>
-            )}
-            {visibleOnly && (
-              <li>
-                <button type="button" className="chip" onClick={() => setVisibleOnly(false)}>
-                  Zone visible <CloseIcon size={14} />
-                  <span className="sr-only">Retirer le filtre</span>
-                </button>
-              </li>
-            )}
-          </ul>
-        )}
-        <div className="map-toolbar-actions">
-          <button
-            type="button"
-            className="btn btn-secondary sidebar-toggle"
-            onClick={() => setPanelOpen((open) => !open)}
-            aria-expanded={panelOpen}
-            aria-controls="map-sidebar"
-          >
-            <FilterIcon /> Couches et filtres
-          </button>
-          {isStaff && (
-            <button type="button" className="btn btn-secondary" onClick={exportCsv} disabled={exporting}>
-              {exporting ? <span className="spinner" aria-hidden="true" /> : <DownloadIcon />}
-              Exporter en CSV
-            </button>
-          )}
-        </div>
-      </div>
 
-      {error && <Alert variant="error">{error}</Alert>}
-
-      <div className="map-workspace">
-        <aside id="map-sidebar" className={panelOpen ? "map-sidebar is-open" : "map-sidebar"}>
-          {layers.length > 0 && layer ? (
-            <>
-              <LayerSelector layers={layers} value={layerId} onChange={changeLayer} />
-              <Legend layer={layer} />
-              <MapFilters
-                routes={routes}
-                layer={layer}
-                route={route}
-                classe={classe}
-                visibleOnly={visibleOnly}
-                onRouteChange={changeRoute}
-                onClasseChange={setClasse}
-                onVisibleOnlyChange={setVisibleOnly}
-                onReset={resetFilters}
-              />
-            </>
-          ) : (
-            !error && (
-              <div aria-busy="true" aria-label="Chargement des couches">
-                <div className="skeleton" style={{ height: 180 }} />
-                <div className="skeleton" style={{ height: 220, marginTop: 12 }} />
-              </div>
-            )
-          )}
-        </aside>
-
-        <section className="map-main" aria-label="Carte">
-          <div className="map-wrapper">
-            {collection && !loading && segmentCount === 0 && (
-              <div className="map-empty">
-                <p>Aucun segment ne correspond à ces filtres.</p>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={resetFilters}>
-                  Réinitialiser les filtres
-                </button>
-              </div>
-            )}
-            <MapContainer center={MEDENINE_CENTER} zoom={9} scrollWheelZoom>
-              <LayersControl position="topright">
-                <LayersControl.BaseLayer checked name="Satellite">
-                  <TileLayer
-                    className="tiles-satellite"
-                    attribution="Imagerie &copy; Esri, Maxar, Earthstar Geographics"
-                    url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-                    maxNativeZoom={18}
-                    maxZoom={19}
-                  />
-                </LayersControl.BaseLayer>
-                <LayersControl.BaseLayer name="Fond clair">
-                  <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                    url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-                    subdomains="abcd"
-                    maxZoom={20}
-                  />
-                </LayersControl.BaseLayer>
-                <LayersControl.BaseLayer name="OpenStreetMap">
-                  <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                    url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-                  />
-                </LayersControl.BaseLayer>
-              </LayersControl>
-              <ScaleControl position="bottomleft" imperial={false} />
-              {collection && (
-                <>
-                  <GeoJSON
-                    key={`glow-${dataVersion}`}
-                    data={collection as unknown as GeoJsonObject}
-                    style={glowStyle}
-                    interactive={false}
-                  />
-                  <GeoJSON
-                    key={`casing-${dataVersion}`}
-                    data={collection as unknown as GeoJsonObject}
-                    style={casingStyle}
-                    interactive={false}
-                  />
-                  <GeoJSON
-                    key={`line-${dataVersion}`}
-                    data={collection as unknown as GeoJsonObject}
-                    style={styleFeature}
-                    onEachFeature={onEachFeature}
-                  />
-                  <RouteLabels collection={collection} onSelect={changeRoute} />
-                </>
-              )}
-              <Marker position={MEDENINE_CITY} icon={cityIcon} interactive={false} keyboard={false} />
-              <FitBounds collection={collection} token={fitToken} />
-              <BoundsReporter onChange={setBbox} />
-            </MapContainer>
+          {layer && <LegendOverlay layer={layer} />}
+          <span className="ck-credit">Imagerie © Esri, Maxar, Earthstar Geographics</span>
           </div>
-          {layerId === DEFAULT_LAYER && <ScoreMention />}
-          {methodology && (
-            <details className="disclosure">
-              <summary>Pourquoi les accidents sont-ils sous-estimés ?</summary>
-              <p>{methodology.note_sous_declaration}</p>
-            </details>
-          )}
-        </section>
 
-        <aside
-          className="map-details"
-          ref={(node) => {
-            detailsRef.current = node;
-          }}
-        >
-          <SegmentDetailsPanel
-            segment={selected?.props ?? null}
-            positions={selected?.positions ?? []}
-            layerId={layerId}
-            layerName={layer?.nom ?? "Classe"}
-            isStaff={isStaff}
-            onClose={() => setSelected(null)}
-          />
-        </aside>
-      </div>
+          {detailsOpen && (
+            <DetailsPanel
+              segment={selected?.props ?? null}
+              positions={selected?.positions ?? []}
+              isStaff={isStaff}
+              scoreLegend={scoreLegend}
+              onClose={() => {
+                setSelected(null);
+                setDetailsOpen(false);
+              }}
+            />
+          )}
+        </div>
+
+        <KpiStrip
+          axes={routes.length > 0 ? routes.length : null}
+          segments={stats.segments}
+          reports={stats.reports}
+          share3Stars={stats.share3Stars}
+          showReports={isStaff}
+        />
+      </section>
     </div>
   );
 }

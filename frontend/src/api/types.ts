@@ -10,3 +10,7 @@ export type SegmentCollection = components["schemas"]["SegmentCollection"];
 export type SegmentProps = components["schemas"]["SegmentProperties"];
 export type SegmentDetail = components["schemas"]["SegmentDetailOut"];
 export type Methodology = components["schemas"]["MethodologyOut"];
+export type RiskDetail = components["schemas"]["RiskDetailOut"];
+export type RiskFactor = components["schemas"]["RiskFactorOut"];
+export type AlertItem = components["schemas"]["AlertOut"];
+export type DashboardData = components["schemas"]["DashboardOut"];

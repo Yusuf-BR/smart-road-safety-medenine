@@ -1,7 +1,7 @@
 import * as L from "leaflet";
 import type { LatLngTuple } from "leaflet";
 import { AttributionControl, MapContainer, Polyline, TileLayer } from "react-leaflet";
-import { NO_DATA_COLOR } from "./Legend";
+import { NO_DATA_COLOR } from "./colors";
 
 interface SegmentMiniMapProps {
   positions: LatLngTuple[];

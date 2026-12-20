@@ -6,7 +6,7 @@ import type { Layer, SegmentDetail as SegmentDetailData } from "../api/types";
 import { ArrowLeftIcon, CheckIcon, CloseIcon } from "../components/icons";
 import { BOOLEAN_ATTRIBUTES } from "../domain/attributes";
 import { ScoreMention } from "../components/ScoreMention";
-import { NO_DATA_COLOR } from "../components/map/Legend";
+import { NO_DATA_COLOR } from "../components/map/colors";
 import { Alert, Badge } from "../components/ui";
 import "../styles/map.css";
 

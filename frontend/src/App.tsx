@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "./auth/AuthContext";
 import { AuthProvider } from "./auth/AuthContext";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { Layout } from "./components/Layout";
+import { AppShell } from "./components/shell/AppShell";
 import { About, Privacy, Terms } from "./pages/Info";
 import { Login } from "./pages/Login";
 import { MapPage } from "./pages/MapPage";
@@ -9,44 +11,40 @@ import { Profile } from "./pages/Profile";
 import { Register } from "./pages/Register";
 import { SegmentDetail } from "./pages/SegmentDetail";
 
-/** Application shell. Add each new page here, wrapped in ProtectedRoute. */
+/** Information pages open to everyone: the frame depends on whether someone is logged in. */
+function AdaptiveLayout() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  return user ? <AppShell /> : <Layout />;
+}
+
+/** Application shell. Add each new page here, wrapped in the ProtectedRoute frame. */
 export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
-            <Route
-              index
-              element={
-                <ProtectedRoute>
-                  <MapPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="segments/:id"
-              element={
-                <ProtectedRoute>
-                  <SegmentDetail />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="login" element={<Login />} />
+            <Route path="register" element={<Register />} />
+          </Route>
+          <Route element={<AdaptiveLayout />}>
             <Route path="a-propos" element={<About />} />
             <Route path="conditions" element={<Terms />} />
             <Route path="confidentialite" element={<Privacy />} />
-            <Route path="login" element={<Login />} />
-            <Route path="register" element={<Register />} />
-            <Route
-              path="profile"
-              element={
-                <ProtectedRoute>
-                  <Profile />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
+          <Route
+            element={
+              <ProtectedRoute>
+                <AppShell />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<MapPage />} />
+            <Route path="segments/:id" element={<SegmentDetail />} />
+            <Route path="profile" element={<Profile />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
