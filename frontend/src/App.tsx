@@ -3,6 +3,7 @@ import { useAuth } from "./auth/AuthContext";
 import { AuthProvider } from "./auth/AuthContext";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { Layout } from "./components/Layout";
+import { FicheShell } from "./components/fiche/FicheShell";
 import { AppShell } from "./components/shell/AppShell";
 import { ComingSoon } from "./pages/ComingSoon";
 import { Home } from "./pages/Home";
@@ -45,8 +46,16 @@ export function App() {
             }
           >
             <Route index element={<MapPage />} />
-            <Route path="segments/:id" element={<SegmentDetail />} />
             <Route path="profile" element={<Profile />} />
+          </Route>
+          <Route
+            element={
+              <ProtectedRoute>
+                <FicheShell />
+              </ProtectedRoute>
+            }
+          >
+            <Route path="segments/:id" element={<SegmentDetail />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

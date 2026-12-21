@@ -14,3 +14,5 @@ export type RiskDetail = components["schemas"]["RiskDetailOut"];
 export type RiskFactor = components["schemas"]["RiskFactorOut"];
 export type AlertItem = components["schemas"]["AlertOut"];
 export type DashboardData = components["schemas"]["DashboardOut"];
+export type RecommendationItem = components["schemas"]["RecommendationOut"];
+export type ReportItem = components["schemas"]["ReportOut"];
