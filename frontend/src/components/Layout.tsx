@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ShieldMark } from "./brand";
-import { InfoIcon, PinIcon, UserIcon, UserPlusIcon } from "./icons";
+import { HomeIcon, InfoIcon, PinIcon, UserIcon, UserPlusIcon } from "./icons";
 
 /** Shown under the header of the public pages (before login the API text is not reachable). */
 const DEFAULT_BANNER = "Cette plateforme couvre le volet infrastructure du Système Sûr.";
@@ -42,7 +42,11 @@ export function Layout() {
               </span>
             </span>
           </div>
-          <nav className="site-nav" aria-label="Navigation principale">
+                    <nav className="site-nav" aria-label="Navigation principale">
+            <NavLink to="/accueil" className="nav-link">
+              <HomeIcon size={20} />
+              <span>Accueil</span>
+            </NavLink>
             <Link to="/login" state={{ from: "/" }} className="nav-link">
               <PinIcon size={20} />
               <span>Carte</span>
