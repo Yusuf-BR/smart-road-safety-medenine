@@ -1,0 +1,120 @@
+/* Logos of the home page header and footer: no box, the elements sit on the page itself. */
+
+.home .home-logos-card {
+  width: auto;
+  height: calc(var(--u) * 66);
+  padding: 0 0 0 calc(var(--u) * 28);
+  justify-content: flex-start;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.home .home-nav {
+  left: calc(var(--u) * 372);
+}
+
+.srs-lockup {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 11);
+}
+
+.srs-lockup svg {
+  width: calc(var(--u) * 36);
+  height: auto;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+
+.srs-lockup-name {
+  display: grid;
+  gap: calc(var(--u) * 2);
+  text-align: center;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+.srs-lockup-name strong {
+  font-size: calc(var(--u) * 14.5);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.srs-lockup-name em {
+  color: #a9d0ff;
+  font-size: calc(var(--u) * 11.5);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.srs-lockup-sep {
+  width: 1px;
+  height: calc(var(--u) * 38);
+  background: rgba(190, 215, 255, 0.5);
+}
+
+/* The observatory logo has a white background: it is shown as a small rounded white tile. */
+.srs-lockup-obs {
+  display: block;
+  height: calc(var(--u) * 44);
+  width: auto;
+  border-radius: calc(var(--u) * 9);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Footer */
+.srs-lockup--foot {
+  gap: calc(var(--u) * 9);
+}
+
+.srs-lockup--foot svg {
+  width: calc(var(--u) * 28);
+}
+
+.srs-lockup--foot .srs-lockup-name strong {
+  font-size: calc(var(--u) * 11.5);
+}
+
+.srs-lockup--foot .srs-lockup-name em {
+  font-size: calc(var(--u) * 9.5);
+}
+
+.srs-lockup--foot .srs-lockup-sep {
+  height: calc(var(--u) * 28);
+}
+
+.srs-lockup--foot .srs-lockup-obs {
+  height: calc(var(--u) * 34);
+  box-shadow: none;
+}
+
+@media (max-width: 1000px) {
+  .home .home-logos-card {
+    width: auto;
+    height: 62px;
+    padding-left: 14px;
+  }
+
+  .srs-lockup svg {
+    width: 32px;
+  }
+
+  .srs-lockup-name strong {
+    font-size: 12.5px;
+  }
+
+  .srs-lockup-name em {
+    font-size: 10px;
+  }
+
+  .srs-lockup-sep {
+    height: 32px;
+  }
+
+  .srs-lockup-obs {
+    height: 38px;
+  }
+}

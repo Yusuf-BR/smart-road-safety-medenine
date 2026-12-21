@@ -20,6 +20,9 @@ import {
   UsersIcon,
   WarningIcon,
 } from "../components/icons";
+import ceintureImg from "../assets/ceinture.jpg";
+import casqueImg from "../assets/casque.jpg";
+import pietonsImg from "../assets/pietons.jpg";
 import { useNetworkStats } from "../hooks/useNetworkStats";
 
 /**
@@ -39,9 +42,9 @@ interface AwarenessCard {
 }
 
 const AWARENESS: AwarenessCard[] = [
-  { slug: "ceinture", lines: ["La ceinture de sécurité", "sauve des vies"], accentSecondLine: false, icon: SeatbeltIcon, photo: "/accueil/ceinture.jpg" },
-  { slug: "casque", lines: ["Le casque,", "un réflexe vital"], accentSecondLine: true, icon: HelmetIcon, photo: "/accueil/casque.jpg" },
-  { slug: "pietons", lines: ["Respecter les", "passages piétons"], accentSecondLine: true, icon: PedestrianIcon, photo: "/accueil/pietons.jpg" },
+  { slug: "ceinture", lines: ["La ceinture de sécurité", "sauve des vies"], accentSecondLine: false, icon: SeatbeltIcon, photo: ceintureImg },
+  { slug: "casque", lines: ["Le casque,", "un réflexe vital"], accentSecondLine: true, icon: HelmetIcon, photo: casqueImg },
+  { slug: "pietons", lines: ["Respecter les", "passages piétons"], accentSecondLine: true, icon: PedestrianIcon, photo: pietonsImg },
 ];
 
 interface Feature {
