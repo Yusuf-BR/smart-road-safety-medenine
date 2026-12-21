@@ -2,10 +2,13 @@
 
 .auth2 {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 43em;
+  background:
+    linear-gradient(90deg, rgba(3, 18, 44, 0.82) 0%, rgba(3, 18, 44, 0.5) 50%, rgba(3, 18, 44, 0.72) 100%),
+    url("../assets/monument.jpg") center / cover no-repeat;
   /* The page is sized from the window height so the whole form fits on screen. */
   min-height: calc(100vh - 6.9rem);
-  font-size: clamp(12px, calc((100vh - 6.9rem) / 46), 16px);
+    font-size: clamp(11px, calc((100vh - 6.9rem) / 52), 13.5px);
 }
 
 .auth2 svg {
@@ -57,11 +60,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 2em 4.5em 2em 2.5em;
+ padding: 2em 2.5em;
   color: #ffffff;
-  background:
-    linear-gradient(180deg, rgba(3, 18, 44, 0.78) 0%, rgba(3, 18, 44, 0.3) 45%, rgba(3, 18, 44, 0.62) 100%),
-    url("/medenine-rue.jpg") center / cover no-repeat;
+    background: none;
 }
 
 .auth2-org {
@@ -144,17 +145,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-left: -3.5em;
-  padding: 2em 2.5em;
-  border-radius: 3.5em 0 0 3.5em;
+  align-self: center;
+  justify-self: center;
+  width: min(40.5em, calc(100% - 2em));
+  margin: 1.5em 0;
+  padding: 2.2em 3.2em;
+  border-radius: 2.5em;
   background: linear-gradient(135deg, #f6fcff 0%, #d9e9fb 100%);
-  box-shadow: -12px 0 40px rgba(1, 32, 80, 0.25);
+  box-shadow: 0 30px 80px rgba(0, 10, 40, 0.45);
 }
 
 .auth2-card {
   width: 100%;
-  max-width: 34em;
-  padding: 2em 2.25em 1.75em;
+  max-width: none;
+  padding: 1.4em 1.6em 1.2em;
   border: 1px solid #ffffff;
   border-radius: 26px;
   background: rgba(255, 255, 255, 0.72);
@@ -425,10 +429,11 @@
     display: none;
   }
 
-  .auth2-panel {
-    margin: -2em 0 0;
-    padding: 1.5em 1em 2em;
-    border-radius: 2em 2em 0 0;
+    .auth2-panel {
+    width: auto;
+    margin: -1.5em 1em 1.5em;
+    padding: 0.8em;
+    border-radius: 1.6em;
   }
 
   .auth2-card {
