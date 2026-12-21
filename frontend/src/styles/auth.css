@@ -1,0 +1,452 @@
+/* Sign-in and sign-up pages: street photo on the left, glass card on the right. */
+
+.auth2 {
+  display: grid;
+    grid-template-columns: minmax(0, 1fr) 43em;
+  background:
+    linear-gradient(90deg, rgba(3, 18, 44, 0.82) 0%, rgba(3, 18, 44, 0.5) 50%, rgba(3, 18, 44, 0.72) 100%),
+    url("../assets/monument.jpg") center / cover no-repeat;
+  /* The page is sized from the window height so the whole form fits on screen. */
+  min-height: calc(100vh - 6.9rem);
+    font-size: clamp(11px, calc((100vh - 6.9rem) / 52), 13.5px);
+}
+
+.auth2 svg {
+  flex: none;
+}
+
+.auth2-org > svg {
+  width: 4.6em;
+  height: auto;
+}
+
+.afield-icon svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.afield-eye svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.auth2-badge svg {
+  width: 2.4em;
+  height: 2.4em;
+}
+
+.auth2-community svg {
+  width: 2.8em;
+  height: 2.8em;
+}
+
+.abtn svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.auth2-protect svg {
+  width: 1.5em;
+  height: 1.5em;
+}
+
+.auth2-switch a svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* ---- Photo side ---------------------------------------------------------- */
+.auth2-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+ padding: 2em 2.5em;
+  color: #ffffff;
+    background: none;
+}
+
+.auth2-org {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+
+.auth2-sep {
+  align-self: stretch;
+  flex: none;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.auth2-org-text p {
+  margin: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.auth2-ar {
+  font-size: 1.45em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.auth2-fr {
+  font-size: 1.05em;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.auth2-headline {
+  max-width: none;
+  margin: 3.2em 0 0.5em;
+  font-size: clamp(2.1em, 3.6vw, 3.2em);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.auth2-headline span {
+  color: #6ad4f4;
+}
+
+.auth2-swoosh {
+  display: block;
+  width: min(26em, 100%);
+  height: 2em;
+}
+
+.auth2-community {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  max-width: 27em;
+  margin-top: auto;
+  padding: 1em 1.25em;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 14px;
+  background: rgba(20, 62, 112, 0.62);
+  backdrop-filter: blur(8px);
+}
+
+.auth2-community svg {
+  flex: none;
+}
+
+.auth2-community p {
+  margin: 0;
+  font-size: 1.05em;
+  line-height: 1.4;
+}
+
+/* ---- Form side ----------------------------------------------------------- */
+.auth2-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  justify-self: center;
+  width: min(40.5em, calc(100% - 2em));
+  margin: 1.5em 0;
+  padding: 2.2em 3.2em;
+  border-radius: 2.5em;
+  background: linear-gradient(135deg, #f6fcff 0%, #d9e9fb 100%);
+  box-shadow: 0 30px 80px rgba(0, 10, 40, 0.45);
+}
+
+.auth2-card {
+  width: 100%;
+  max-width: none;
+  padding: 1.4em 1.6em 1.2em;
+  border: 1px solid #ffffff;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 24px 60px rgba(1, 32, 80, 0.16);
+  backdrop-filter: blur(14px);
+}
+
+.auth2-card-head {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  margin-bottom: 1.4em;
+  padding-bottom: 1.2em;
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, #2d7fd6, rgba(45, 127, 214, 0)) 1;
+}
+
+.auth2-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4.5em;
+  height: 4.5em;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #2f8ee8, #012050);
+  box-shadow: 0 6px 18px rgba(1, 32, 80, 0.35);
+  color: #ffffff;
+}
+
+.auth2-card-head h1 {
+  color: #0a2a57;
+  font-size: clamp(1.8em, 3vw, 2.4em);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.auth2-card-head p {
+  margin: 0.25em 0 0;
+  color: #1e3a5f;
+}
+
+/* Fields: icon cell on the left, placeholder, optional eye button */
+.afield {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 0.8em;
+  border: 1px solid #c3d3e6;
+  border-radius: 12px;
+  background: #f8fcff;
+  box-shadow: 0 1px 2px rgba(1, 32, 80, 0.06);
+  overflow: hidden;
+}
+
+.afield:focus-within {
+  border-color: #0061b7;
+  box-shadow: 0 0 0 3px rgba(0, 97, 183, 0.25);
+}
+
+.afield-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.4em;
+  border-right: 1px solid #c3d3e6;
+  background: #e6eff9;
+  color: #0a2a57;
+}
+
+.afield input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.95em 1em;
+  border: 0;
+  background: transparent;
+  color: #0a2a57;
+  font: inherit;
+  font-size: 1.02em;
+}
+
+.afield input::placeholder {
+  color: #5a6f86;
+}
+
+.afield input:focus {
+  outline: none;
+}
+
+.afield-eye {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.2em;
+  border: 0;
+  background: transparent;
+  color: #0a2a57;
+  cursor: pointer;
+}
+
+.afield-eye:hover {
+  color: #0061b7;
+}
+
+/* Password strength: three bars, as in the mock-up */
+.astrength {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75em;
+  margin: -0.1em 0 0.8em 0.15em;
+  color: #1e3a5f;
+  font-size: 0.95em;
+}
+
+.astrength-bars {
+  display: inline-flex;
+  gap: 0.4em;
+}
+
+.astrength-bars i {
+  width: 4.4em;
+  height: 0.55em;
+  border-radius: 999px;
+  background: #d5dee9;
+}
+
+.astrength[data-level="1"] .astrength-bars i:nth-child(1),
+.astrength[data-level="2"] .astrength-bars i:nth-child(1),
+.astrength[data-level="3"] .astrength-bars i:nth-child(1) {
+  background: #fa402d;
+}
+
+.astrength[data-level="2"] .astrength-bars i:nth-child(2),
+.astrength[data-level="3"] .astrength-bars i:nth-child(2) {
+  background: #ffb503;
+}
+
+.astrength[data-level="3"] .astrength-bars i:nth-child(3) {
+  background: #21b66b;
+}
+
+.astrength[data-level="1"] strong {
+  color: #b5260f;
+}
+
+.astrength[data-level="2"] strong {
+  color: #8f5b00;
+}
+
+.astrength[data-level="3"] strong {
+  color: #13774a;
+}
+
+/* Terms checkbox */
+.aterms {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7em;
+  margin: 0.2em 0 1.1em;
+  color: #1e3a5f;
+  font-size: 0.95em;
+  cursor: pointer;
+}
+
+.aterms input {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  margin-top: 0.1em;
+  accent-color: #0061b7;
+}
+
+.aterms a {
+  color: #0a4b9a;
+}
+
+/* Main button */
+.abtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75em;
+  width: 100%;
+  padding: 1em 1.4em;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #0a74d2 0%, #014f9c 100%);
+  box-shadow: 0 10px 24px rgba(0, 82, 163, 0.38);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.1em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.15s;
+}
+
+.abtn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.abtn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.abtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.abtn:focus-visible {
+  outline: 3px solid #012050;
+  outline-offset: 3px;
+}
+
+.auth2-card .alert {
+  margin-bottom: 1em;
+}
+
+/* Footer of the card */
+.auth2-switch {
+  margin: 1.2em 0 0;
+  padding-top: 1.1em;
+  border-top: 1px solid #c9d9ec;
+  color: #1e3a5f;
+  text-align: center;
+}
+
+.auth2-switch a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  color: #0a4b9a;
+  font-weight: 600;
+}
+
+.auth2-protect {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  margin: 1em 0 0;
+  padding: 0.75em 1em;
+  border: 1px solid #c3d9f1;
+  border-radius: 999px;
+  background: #dcebfb;
+  color: #0a2a57;
+  font-weight: 500;
+}
+
+/* ---- Small screens ------------------------------------------------------- */
+@media (max-width: 960px) {
+  .auth2 {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    font-size: 16px;
+  }
+
+  .auth2-hero {
+    padding: 1.5em 1.5em 3.5em;
+  }
+
+  .auth2-headline {
+    margin-top: 1.5em;
+    font-size: 1.9em;
+  }
+
+  .auth2-community {
+    display: none;
+  }
+
+    .auth2-panel {
+    width: auto;
+    margin: -1.5em 1em 1.5em;
+    padding: 0.8em;
+    border-radius: 1.6em;
+  }
+
+  .auth2-card {
+    padding: 1.5em 1.25em;
+  }
+}
+
+@media (max-width: 520px) {
+  .auth2-org .auth2-org-text {
+    display: none;
+  }
+
+  .astrength-bars i {
+    width: 3em;
+  }
+}
