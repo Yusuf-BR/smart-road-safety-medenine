@@ -36,27 +36,86 @@ The project combines geospatial data management, explainable risk assessment, ci
 
 The backend follows a layered structure that separates API endpoints, business logic, data models, and database access.
 
-```text
-                    Frontend
-               React + TypeScript
-                       |
-                       v
-                  FastAPI API
-                       |
-          +------------+------------+
-          |            |            |
-       Auth API    Risk API     Reports API
-          |            |            |
-          +------------+------------+
-                       |
-                       v
-                  Services
-                       |
-                       v
-              SQLAlchemy Models
-                       |
-                       v
-             PostgreSQL + PostGIS
+```mermaid
+                    flowchart TB
+    subgraph USERS["Users"]
+        A["Admin"]
+        R["Responsable"]
+        C["Citoyen"]
+    end
+
+    subgraph FRONTEND["Frontend — React + TypeScript"]
+        UI["Web Interface"]
+        MAP["Road Safety Map"]
+        DASH["Dashboard"]
+        REPORT_UI["Citizen Reports"]
+        INTER_UI["Intervention Management"]
+    end
+
+    subgraph API["Backend — FastAPI"]
+        AUTH["Authentication & Users"]
+        SEG["Routes & Segments API"]
+        RISK["Risk Assessment API"]
+        REP["Reports API"]
+        INT["Interventions API"]
+        IMP["Data Import API"]
+        KPI["Dashboard & Analytics API"]
+    end
+
+    subgraph SERVICES["Business Logic"]
+        RBAC["JWT Authentication & RBAC"]
+        GEO["Geospatial Services"]
+        SCORE["Explainable Risk Scoring"]
+        VALID["Report Validation & Duplicate Detection"]
+        WORK["Intervention Lifecycle"]
+        ANALYTICS["KPI & Export Services"]
+    end
+
+    subgraph DATA["Data Layer"]
+        ORM["SQLAlchemy + GeoAlchemy2"]
+        DB[("PostgreSQL 16 + PostGIS")]
+    end
+
+    A --> UI
+    R --> UI
+    C --> UI
+
+    UI --> MAP
+    UI --> DASH
+    UI --> REPORT_UI
+    UI --> INTER_UI
+
+    UI --> AUTH
+    UI --> SEG
+    UI --> RISK
+    UI --> REP
+    UI --> INT
+    UI --> IMP
+    UI --> KPI
+
+    AUTH --> RBAC
+    SEG --> GEO
+    RISK --> SCORE
+    REP --> VALID
+    INT --> WORK
+    KPI --> ANALYTICS
+
+    RBAC --> ORM
+    GEO --> ORM
+    SCORE --> ORM
+    VALID --> ORM
+    WORK --> ORM
+    ANALYTICS --> ORM
+
+    ORM --> DB
+
+    classDef frontend fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef backend fill:#d1fae5,stroke:#059669,color:#065f46
+    classDef data fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+
+    class UI,MAP,DASH,REPORT_UI,INTER_UI frontend
+    class AUTH,SEG,RISK,REP,INT,IMP,KPI,RBAC,GEO,SCORE,VALID,WORK,ANALYTICS backend
+    class ORM,DB data
 ```
 
 The backend also provides OpenAPI documentation and generated TypeScript API contracts to support frontend integration.
