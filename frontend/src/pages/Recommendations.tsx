@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { messageFromError, messageFromException } from "../api/errors";
 import { api } from "../api/generated-client";
 import { useAuth } from "../auth/AuthContext";
@@ -12,6 +13,7 @@ const PAGE = 20;
 export function Recommendations() {
   const { user } = useAuth();
   const canDecide = user?.role === "responsable";
+  const navigate = useNavigate();
   const [statut, setStatut] = useState("proposee");
   const [offset, setOffset] = useState(0);
   const [items, setItems] = useState<Recommendation[] | null>(null);
@@ -57,6 +59,17 @@ export function Recommendations() {
     }
   }
 
+  async function create(id: number) {
+    setError(null);
+    try {
+      const { error } = await api.POST("/interventions", { body: { recommandation_id: id } });
+      if (error) setError(messageFromError(error));
+      else navigate("/interventions");
+    } catch (exception) {
+      setError(messageFromException(exception));
+    }
+  }
+
   function filter(value: string) {
     setError(null);
     setOffset(0);
@@ -77,7 +90,7 @@ export function Recommendations() {
       ) : items.length === 0 ? (
         <p className="muted">Aucune recommandation.</p>
       ) : (
-        items.map((item) => <RecommendationCard key={item.id} item={item} canDecide={canDecide} onDecide={decide} />)
+        items.map((item) => <RecommendationCard key={item.id} item={item} canDecide={canDecide} onDecide={decide} onCreate={create} />)
       )}
       {total > PAGE && (
         <div className="reco-pages">

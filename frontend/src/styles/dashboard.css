@@ -1,0 +1,10 @@
+.dash { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+.dash-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.dash-kpi { padding: 18px; border-radius: 14px; background: var(--asphalt-800); color: #fff; border-bottom: 5px solid var(--marking-500); }
+.dash-kpi strong { display: block; font-size: 2rem; }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.dash-panel { margin-bottom: 14px; padding: 16px 20px; background: #fff; border: 1px solid var(--chalk-300); border-radius: 14px; }
+.dash-panel h2 { font-size: 1.05rem; }
+.dash-bar { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin-bottom: 10px; }
+.dash-bar div { grid-column: 1 / -1; height: 10px; border-radius: 999px; background: var(--signal-100); }
+.dash-bar i { display: block; height: 100%; border-radius: 999px; background: var(--signal-600); }

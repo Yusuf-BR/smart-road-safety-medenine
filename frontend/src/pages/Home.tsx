@@ -60,7 +60,7 @@ const FEATURES: Feature[] = [
   { lines: ["Analyse", "des risques"], icon: ShieldCheckIcon, to: "/bientot/analyse" },
   { lines: ["Signalements", "citoyens"], icon: MegaphoneIcon, to: "/signalements" },
   { lines: ["Recommandations", "de sécurité"], icon: LightbulbIcon, to: "/recommandations" },
-  { lines: ["Suivi des", "interventions"], icon: TrendingIcon, to: "/bientot/interventions" },
+  { lines: ["Suivi des", "interventions"], icon: TrendingIcon, to: "/interventions" },
 ];
 
 function Arrow() {

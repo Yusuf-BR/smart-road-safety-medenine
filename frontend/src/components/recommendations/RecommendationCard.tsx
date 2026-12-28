@@ -9,9 +9,10 @@ interface Props {
   item: Recommendation;
   canDecide: boolean;
   onDecide: (id: number, statut: "validee" | "rejetee") => void;
+  onCreate: (id: number) => void;
 }
 
-export function RecommendationCard({ item, canDecide, onDecide }: Props) {
+export function RecommendationCard({ item, canDecide, onDecide, onCreate }: Props) {
   return (
     <article className="reco-card" data-statut={item.statut}>
       <header>
@@ -33,6 +34,9 @@ export function RecommendationCard({ item, canDecide, onDecide }: Props) {
             <button type="button" className="btn btn-primary btn-sm" onClick={() => onDecide(item.id, "validee")}>Valider</button>{" "}
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => onDecide(item.id, "rejetee")}>Rejeter</button>
           </span>
+        )}
+        {canDecide && item.statut === "validee" && (
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => onCreate(item.id)}>Créer l'intervention</button>
         )}
       </footer>
     </article>
