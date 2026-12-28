@@ -11,6 +11,7 @@ import { About, Privacy, Terms } from "./pages/Info";
 import { Login } from "./pages/Login";
 import { MapPage } from "./pages/MapPage";
 import { Profile } from "./pages/Profile";
+import { Recommendations } from "./pages/Recommendations";
 import { Register } from "./pages/Register";
 import { MyReports } from "./pages/MyReports";
 import { Reports } from "./pages/Reports";
@@ -49,6 +50,7 @@ export function App() {
           >
             <Route index element={<MapPage />} />
             <Route path="profile" element={<Profile />} />
+            <Route path="recommandations" element={<Recommendations />} />
             <Route path="signalements" element={<Reports />} />
             <Route path="signalements/mes" element={<MyReports />} />
           </Route>

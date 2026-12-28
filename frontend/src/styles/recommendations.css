@@ -1,0 +1,10 @@
+.reco-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+.reco-filters button { padding: 8px 16px; border: 2px solid var(--chalk-300); border-radius: 999px; background: #fff; font: inherit; cursor: pointer; }
+.reco-filters button[aria-pressed="true"] { border-color: var(--asphalt-800); background: var(--asphalt-800); color: #fff; }
+.reco-card { margin-bottom: 14px; padding: 16px 20px; background: #fff; border: 1px solid var(--chalk-300); border-left: 5px solid var(--marking-500); border-radius: 12px; transition: box-shadow .15s; }
+.reco-card:hover { box-shadow: 0 8px 20px rgba(12, 26, 40, .12); }
+.reco-card[data-statut="validee"] { border-left-color: var(--signal-600); }
+.reco-card[data-statut="rejetee"] { border-left-color: var(--chalk-300); }
+.reco-card header, .reco-card footer, .reco-pages { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.reco-card h2 { margin: 8px 0; font-size: 1.1rem; }
+.reco-status { padding: 2px 12px; border-radius: 999px; background: var(--signal-100); font-size: .85rem; font-weight: 600; }

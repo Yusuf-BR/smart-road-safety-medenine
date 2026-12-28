@@ -59,7 +59,7 @@ const FEATURES: Feature[] = [
   { lines: ["Cartographie", "des routes"], icon: MapFoldIcon, to: "/", isMap: true },
   { lines: ["Analyse", "des risques"], icon: ShieldCheckIcon, to: "/bientot/analyse" },
   { lines: ["Signalements", "citoyens"], icon: MegaphoneIcon, to: "/signalements" },
-  { lines: ["Recommandations", "de sécurité"], icon: LightbulbIcon, to: "/bientot/recommandations" },
+  { lines: ["Recommandations", "de sécurité"], icon: LightbulbIcon, to: "/recommandations" },
   { lines: ["Suivi des", "interventions"], icon: TrendingIcon, to: "/bientot/interventions" },
 ];
 

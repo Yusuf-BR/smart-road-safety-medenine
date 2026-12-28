@@ -32,7 +32,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Segments routiers", icon: RoadIcon, roles: STAFF },
   { label: "Signalements", icon: MegaphoneIcon, to: "/signalements", roles: ALL },
   { label: "Analyse des risques", icon: BarChartIcon, roles: STAFF },
-  { label: "Recommandations", icon: ShieldCheckIcon, roles: STAFF },
+  { label: "Recommandations", icon: ShieldCheckIcon, to: "/recommandations", roles: STAFF },
   { label: "Interventions", icon: WrenchIcon, roles: STAFF },
   { label: "Paramètres", icon: CogIcon, roles: ["admin"] },
 ];
