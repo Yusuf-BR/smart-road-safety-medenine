@@ -30,7 +30,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Tableau de bord", icon: GridIcon, roles: STAFF },
   { label: "Carte interactive", icon: CubeIcon, to: "/", roles: ALL },
   { label: "Segments routiers", icon: RoadIcon, roles: STAFF },
-  { label: "Signalements", icon: MegaphoneIcon, roles: ALL },
+  { label: "Signalements", icon: MegaphoneIcon, to: "/signalements", roles: ALL },
   { label: "Analyse des risques", icon: BarChartIcon, roles: STAFF },
   { label: "Recommandations", icon: ShieldCheckIcon, roles: STAFF },
   { label: "Interventions", icon: WrenchIcon, roles: STAFF },

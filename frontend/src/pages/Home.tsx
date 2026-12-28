@@ -58,7 +58,7 @@ interface Feature {
 const FEATURES: Feature[] = [
   { lines: ["Cartographie", "des routes"], icon: MapFoldIcon, to: "/", isMap: true },
   { lines: ["Analyse", "des risques"], icon: ShieldCheckIcon, to: "/bientot/analyse" },
-  { lines: ["Signalements", "citoyens"], icon: MegaphoneIcon, to: "/bientot/signalements" },
+  { lines: ["Signalements", "citoyens"], icon: MegaphoneIcon, to: "/signalements" },
   { lines: ["Recommandations", "de sécurité"], icon: LightbulbIcon, to: "/bientot/recommandations" },
   { lines: ["Suivi des", "interventions"], icon: TrendingIcon, to: "/bientot/interventions" },
 ];
@@ -116,7 +116,7 @@ export function Home() {
                 <span>Explorer la carte interactive</span>
                 <ArrowRightIcon size={16} />
               </Link>
-              <Link to="/bientot/signalements" className="home-button home-button-orange">
+              <Link to="/signalements" className="home-button home-button-orange">
                 <WarningIcon size={20} />
                 <span>Signaler un danger</span>
                 <ArrowRightIcon size={16} />

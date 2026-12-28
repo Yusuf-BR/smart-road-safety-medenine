@@ -12,6 +12,8 @@ import { Login } from "./pages/Login";
 import { MapPage } from "./pages/MapPage";
 import { Profile } from "./pages/Profile";
 import { Register } from "./pages/Register";
+import { MyReports } from "./pages/MyReports";
+import { Reports } from "./pages/Reports";
 import { SegmentDetail } from "./pages/SegmentDetail";
 
 /** Information pages open to everyone: the frame depends on whether someone is logged in. */
@@ -47,6 +49,8 @@ export function App() {
           >
             <Route index element={<MapPage />} />
             <Route path="profile" element={<Profile />} />
+            <Route path="signalements" element={<Reports />} />
+            <Route path="signalements/mes" element={<MyReports />} />
           </Route>
           <Route
             element={
