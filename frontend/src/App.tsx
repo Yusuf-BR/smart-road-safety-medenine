@@ -15,6 +15,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { Interventions } from "./pages/Interventions";
 import { Recommendations } from "./pages/Recommendations";
 import { Register } from "./pages/Register";
+import { Parameters } from "./pages/Parameters";
 import { Users } from "./pages/Users";
 import { MyReports } from "./pages/MyReports";
 import { Reports } from "./pages/Reports";
@@ -57,6 +58,7 @@ export function App() {
           <Route path="interventions" element={<Interventions />} />
           <Route path="tableau-de-bord" element={<Dashboard />} />
             <Route path="utilisateurs" element={<Users />} />
+            <Route path="parametres" element={<Parameters />} />
             <Route path="signalements" element={<Reports />} />
             <Route path="signalements/mes" element={<MyReports />} />
           </Route>

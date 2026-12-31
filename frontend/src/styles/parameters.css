@@ -1,0 +1,9 @@
+.param-page { max-width: 1200px; margin: 0 auto; padding: 36px 24px; }
+.param-search { max-width: 420px; margin-bottom: 20px; }
+.param-messages { position: sticky; top: 8px; z-index: 5; }
+.param-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.param-card { padding: 18px; background: #fff; border-top: 4px solid var(--marking-500); border-radius: 14px; box-shadow: 0 6px 18px rgba(12, 26, 40, .08); }
+.param-card label { display: block; font-weight: 700; color: var(--asphalt-800); overflow-wrap: anywhere; }
+.param-card small { display: block; margin: 4px 0 12px; color: #475569; }
+.param-card div { display: flex; gap: 8px; }
+.param-card .input { flex: 1; min-width: 0; }
