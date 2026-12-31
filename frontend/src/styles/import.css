@@ -1,0 +1,14 @@
+.import-page { max-width: 760px; margin: 0 auto; padding: 36px 24px; }
+.import-panel { display: flex; flex-direction: column; gap: 16px; margin-bottom: 28px; padding: 26px; background: #fff; border-top: 5px solid var(--marking-500); border-radius: 16px; box-shadow: 0 6px 20px rgba(12, 26, 40, .08); }
+.import-panel label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.import-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.import-kinds button { padding: 8px 18px; border: 2px solid var(--chalk-300); border-radius: 999px; background: #fff; font: inherit; cursor: pointer; }
+.import-kinds button[aria-pressed="true"] { border-color: var(--asphalt-800); background: var(--asphalt-800); color: #fff; }
+.import-drop { position: relative; align-items: center; padding: 28px; border: 2px dashed var(--chalk-300); border-radius: 14px; cursor: pointer; }
+.import-drop:hover, .import-drop:focus-within { border-color: var(--signal-600); background: var(--signal-100); }
+.import-drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.import-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.import-stats div { padding: 14px; border-radius: 12px; background: #dbeafe; color: #1e3a8a; text-align: center; }
+.import-stats [data-tone="ok"] { background: #dcfce7; color: #166534; }
+.import-stats [data-tone="bad"] { background: #fee2e2; color: #991b1b; }
+.import-stats strong { display: block; font-size: 1.8rem; }
