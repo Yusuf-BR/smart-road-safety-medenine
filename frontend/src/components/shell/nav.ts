@@ -29,7 +29,7 @@ const STAFF: Role[] = ["admin", "responsable"];
 export const NAV_ITEMS: NavItem[] = [
   { label: "Tableau de bord", icon: GridIcon, to: "/tableau-de-bord", roles: STAFF },
   { label: "Carte interactive", icon: CubeIcon, to: "/", roles: ALL },
-  { label: "Segments routiers", icon: RoadIcon, roles: STAFF },
+  { label: "Segments routiers", icon: RoadIcon, to: "/segments", roles: STAFF },
   { label: "Signalements", icon: MegaphoneIcon, to: "/signalements", roles: ALL },
   { label: "Analyse des risques", icon: BarChartIcon, roles: STAFF },
   { label: "Recommandations", icon: ShieldCheckIcon, to: "/recommandations", roles: STAFF },

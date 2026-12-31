@@ -1,0 +1,7 @@
+.seg-page { max-width: 1200px; margin: 0 auto; padding: 36px 24px; }
+.seg-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.seg-filters .input { width: auto; max-width: 100%; }
+.seg-panel { padding: 22px; background: #fff; border-top: 5px solid var(--marking-500); border-radius: 16px; box-shadow: 0 6px 20px rgba(12, 26, 40, .08); }
+.seg-class { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-weight: 600; }
+.seg-class i { width: 14px; height: 14px; border-radius: 4px; }
+.seg-pages { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; }
