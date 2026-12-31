@@ -34,5 +34,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Analyse des risques", icon: BarChartIcon, roles: STAFF },
   { label: "Recommandations", icon: ShieldCheckIcon, to: "/recommandations", roles: STAFF },
   { label: "Interventions", icon: WrenchIcon, to: "/interventions", roles: STAFF },
+  { label: "Utilisateurs", icon: ShieldCheckIcon, to: "/utilisateurs", roles: ["admin"] },
   { label: "Paramètres", icon: CogIcon, roles: ["admin"] },
 ];
