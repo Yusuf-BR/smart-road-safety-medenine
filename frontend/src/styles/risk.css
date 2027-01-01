@@ -1,0 +1,14 @@
+.risk-page { max-width: 1100px; margin: 0 auto; padding: 36px 24px; }
+.risk-panel { margin-bottom: 28px; padding: 26px 28px; background: #fff; border-top: 5px solid var(--marking-500); border-radius: 16px; box-shadow: 0 6px 20px rgba(12, 26, 40, .08); }
+.risk-panel h2 { margin: 0 0 22px; }
+.risk-legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 22px; padding: 0; list-style: none; }
+.risk-legend li { display: flex; align-items: center; gap: 8px; }
+.risk-legend i { width: 14px; height: 14px; border-radius: 4px; }
+.risk-route { margin-bottom: 20px; }
+.risk-stack { display: flex; gap: 2px; height: 22px; margin: 8px 0 6px; overflow: hidden; border-radius: 999px; }
+.risk-stack span { flex-basis: 0; }
+.risk-route small, .risk-top small { display: block; color: #475569; }
+.risk-top { margin: 0; padding: 0; list-style: none; }
+.risk-top li { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--chalk-300); }
+.risk-top div { flex: 1; }
+.risk-score { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border: 5px solid; border-radius: 50%; font-weight: 800; }

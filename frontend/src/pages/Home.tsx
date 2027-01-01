@@ -57,7 +57,7 @@ interface Feature {
 
 const FEATURES: Feature[] = [
   { lines: ["Cartographie", "des routes"], icon: MapFoldIcon, to: "/", isMap: true },
-  { lines: ["Analyse", "des risques"], icon: ShieldCheckIcon, to: "/bientot/analyse" },
+  { lines: ["Analyse", "des risques"], icon: ShieldCheckIcon, to: "/analyse-des-risques" },
   { lines: ["Signalements", "citoyens"], icon: MegaphoneIcon, to: "/signalements" },
   { lines: ["Recommandations", "de sécurité"], icon: LightbulbIcon, to: "/recommandations" },
   { lines: ["Suivi des", "interventions"], icon: TrendingIcon, to: "/interventions" },

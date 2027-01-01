@@ -34,16 +34,7 @@ export function Dashboard() {
     ["Signalements validés ou résolus", k.signalements_valides_ou_resolus],
     ["Interventions", k.interventions_total],
   ];
-  /** Five stars filled in proportion to the percentage, with the exact value beside them. */
-  const pct = (v?: number | null) =>
-    v == null ? "—" : (
-      <span className="dash-rating">
-        <span className="dash-stars" aria-hidden="true">
-          ★★★★★<span style={{ width: `${Math.min(100, Math.max(0, v))}%` }}>★★★★★</span>
-        </span>
-        {v.toLocaleString("fr-FR")} %
-      </span>
-    );
+  const pct = (v?: number | null) => (v == null ? "—" : `${v.toLocaleString("fr-FR")} %`);
 
   return (
     <div className="dash">
@@ -63,7 +54,6 @@ export function Dashboard() {
       </div>
       <section className="dash-panel">
         <h2>Étoiles par route</h2>
-        <p className="muted">Le remplissage des étoiles représente le pourcentage (5 étoiles = 100 %), pas une note de la route.</p>
         <div className="table-scroll">
           <table className="table">
             <thead><tr><th>Route</th><th>Avant</th><th>Après</th><th>Unité</th><th>Source</th></tr></thead>
@@ -81,22 +71,10 @@ export function Dashboard() {
           </table>
         </div>
       </section>
-      <aside className="dash-mention">
-        <span aria-hidden="true">⚠️</span>
-        <p><strong>À retenir :</strong> {data.mention}</p>
-      </aside>
-      <section className="dash-panel">
-        <h2>Sources des données</h2>
-        <ul className="dash-sources">
-          {data.sources.map((s) => (
-            <li key={`${s.nom}-${s.version}`} data-demo={s.demo}>
-              <span className="dash-tag">{s.demo ? "DÉMO" : "Référence"}</span>
-              <strong>{s.nom}</strong>
-              <small>Version {s.version}</small>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <p className="muted">{data.mention}</p>
+      <p className="muted">
+        Sources : {data.sources.map((s) => `${s.nom} (${s.version})${s.demo ? " · DÉMO" : ""}`).join(" ; ")}
+      </p>
     </div>
   );
 }

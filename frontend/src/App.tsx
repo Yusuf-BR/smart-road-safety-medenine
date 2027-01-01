@@ -15,6 +15,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { Interventions } from "./pages/Interventions";
 import { Recommendations } from "./pages/Recommendations";
 import { Register } from "./pages/Register";
+import { RiskAnalysis } from "./pages/RiskAnalysis";
 import { Segments } from "./pages/Segments";
 import { Import } from "./pages/Import";
 import { Parameters } from "./pages/Parameters";
@@ -63,6 +64,7 @@ export function App() {
             <Route path="parametres" element={<Parameters />} />
             <Route path="import" element={<Import />} />
             <Route path="segments" element={<Segments />} />
+            <Route path="analyse-des-risques" element={<RiskAnalysis />} />
             <Route path="signalements" element={<Reports />} />
             <Route path="signalements/mes" element={<MyReports />} />
           </Route>
