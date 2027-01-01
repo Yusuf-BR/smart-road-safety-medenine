@@ -1,0 +1,27 @@
+.dash { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+.dash h1 { color: var(--asphalt-800); }
+.dash-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 18px; }
+.dash-kpi { padding: 20px; border-radius: 18px; color: #fff; box-shadow: 0 10px 24px rgba(12, 26, 40, .18); transition: transform .15s; }
+.dash-kpi:hover { transform: translateY(-4px); }
+.dash-kpi strong { display: block; font-size: 2.4rem; line-height: 1.1; }
+.dash-kpi-0 { background: linear-gradient(135deg, #1d4ed8, #0e7490); }
+.dash-kpi-1 { background: linear-gradient(135deg, #b91c1c, #c2410c); }
+.dash-kpi-2 { background: linear-gradient(135deg, #92400e, #b45309); }
+.dash-kpi-3 { background: linear-gradient(135deg, #047857, #0f766e); }
+.dash-kpi-4 { background: linear-gradient(135deg, #6d28d9, #4338ca); }
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.dash-grid .dash-panel { margin: 0; }
+.dash-panel { margin-bottom: 16px; padding: 18px 22px; background: #fff; border-radius: 18px; box-shadow: 0 6px 20px rgba(12, 26, 40, .08); }
+.dash-panel h2 { font-size: 1.05rem; color: var(--asphalt-800); }
+.dash-donut { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.dash-ring { display: grid; place-items: center; width: 160px; height: 160px; border-radius: 50%; }
+.dash-ring span { display: grid; place-content: center; width: 104px; height: 104px; border-radius: 50%; background: #fff; text-align: center; }
+.dash-ring strong { font-size: 1.5rem; }
+.dash-donut ul { flex: 1; min-width: 180px; margin: 0; padding: 0; list-style: none; }
+.dash-donut li { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.dash-donut li i { flex: none; width: 12px; height: 12px; border-radius: 4px; }
+.dash-donut li span { flex: 1; }
+.dash-bar { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin-bottom: 12px; }
+.dash-bar div { grid-column: 1 / -1; height: 14px; border-radius: 999px; background: #eef2f7; }
+.dash-bar i { display: block; height: 100%; border-radius: 999px; transition: width .4s; }
+@media (prefers-reduced-motion: reduce) { .dash-kpi, .dash-bar i { transition: none; } }

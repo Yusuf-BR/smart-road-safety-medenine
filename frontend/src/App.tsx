@@ -11,7 +11,17 @@ import { About, Privacy, Terms } from "./pages/Info";
 import { Login } from "./pages/Login";
 import { MapPage } from "./pages/MapPage";
 import { Profile } from "./pages/Profile";
+import { Dashboard } from "./pages/Dashboard";
+import { Interventions } from "./pages/Interventions";
+import { Recommendations } from "./pages/Recommendations";
 import { Register } from "./pages/Register";
+import { RiskAnalysis } from "./pages/RiskAnalysis";
+import { Segments } from "./pages/Segments";
+import { Import } from "./pages/Import";
+import { Parameters } from "./pages/Parameters";
+import { Users } from "./pages/Users";
+import { MyReports } from "./pages/MyReports";
+import { Reports } from "./pages/Reports";
 import { SegmentDetail } from "./pages/SegmentDetail";
 
 /** Information pages open to everyone: the frame depends on whether someone is logged in. */
@@ -47,6 +57,16 @@ export function App() {
           >
             <Route index element={<MapPage />} />
             <Route path="profile" element={<Profile />} />
+            <Route path="recommandations" element={<Recommendations />} />
+          <Route path="interventions" element={<Interventions />} />
+          <Route path="tableau-de-bord" element={<Dashboard />} />
+            <Route path="utilisateurs" element={<Users />} />
+            <Route path="parametres" element={<Parameters />} />
+            <Route path="import" element={<Import />} />
+            <Route path="segments" element={<Segments />} />
+            <Route path="analyse-des-risques" element={<RiskAnalysis />} />
+            <Route path="signalements" element={<Reports />} />
+            <Route path="signalements/mes" element={<MyReports />} />
           </Route>
           <Route
             element={

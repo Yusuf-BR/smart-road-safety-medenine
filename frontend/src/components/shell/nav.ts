@@ -27,12 +27,14 @@ const STAFF: Role[] = ["admin", "responsable"];
  * for example `to: "/signalements"` once the reports pages are built.
  */
 export const NAV_ITEMS: NavItem[] = [
-  { label: "Tableau de bord", icon: GridIcon, roles: STAFF },
+  { label: "Tableau de bord", icon: GridIcon, to: "/tableau-de-bord", roles: STAFF },
   { label: "Carte interactive", icon: CubeIcon, to: "/", roles: ALL },
-  { label: "Segments routiers", icon: RoadIcon, roles: STAFF },
-  { label: "Signalements", icon: MegaphoneIcon, roles: ALL },
-  { label: "Analyse des risques", icon: BarChartIcon, roles: STAFF },
-  { label: "Recommandations", icon: ShieldCheckIcon, roles: STAFF },
-  { label: "Interventions", icon: WrenchIcon, roles: STAFF },
-  { label: "Paramètres", icon: CogIcon, roles: ["admin"] },
+  { label: "Segments routiers", icon: RoadIcon, to: "/segments", roles: STAFF },
+  { label: "Signalements", icon: MegaphoneIcon, to: "/signalements", roles: ALL },
+  { label: "Analyse des risques", icon: BarChartIcon, to: "/analyse-des-risques", roles: STAFF },
+  { label: "Recommandations", icon: ShieldCheckIcon, to: "/recommandations", roles: STAFF },
+  { label: "Interventions", icon: WrenchIcon, to: "/interventions", roles: STAFF },
+  { label: "Utilisateurs", icon: ShieldCheckIcon, to: "/utilisateurs", roles: ["admin"] },
+  { label: "Import de données", icon: GridIcon, to: "/import", roles: ["admin"] },
+  { label: "Paramètres", icon: CogIcon, to: "/parametres", roles: ["admin"] },
 ];

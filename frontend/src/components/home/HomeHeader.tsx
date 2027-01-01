@@ -85,7 +85,7 @@ export function HomeHeader() {
           <span>Cartographie</span>
         </Link>
         <Dropdown label="Risques routiers" icon={ShieldCheckIcon} items={RISK_MENU} />
-        <Link to="/bientot/signalements" className="home-tab">
+        <Link to="/signalements" className="home-tab">
           <MegaphoneIcon size={22} />
           <span>Signalements</span>
         </Link>
@@ -103,7 +103,7 @@ export function HomeHeader() {
             <span>Connexion</span>
           </Link>
         )}
-        <Link to="/bientot/signalements" className="home-pill home-pill-orange">
+        <Link to="/signalements" className="home-pill home-pill-orange">
           <WarningIcon size={20} />
           <span>Signaler un danger</span>
         </Link>
